@@ -1,0 +1,48 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  body {
+    @apply bg-void text-silver font-sans antialiased;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply rounded-full px-6 py-3 font-semibold transition-all duration-300 ease-out
+           active:scale-95 disabled:opacity-40 disabled:pointer-events-none;
+  }
+  .btn-primary {
+    @apply btn bg-white text-black hover:shadow-glow hover:-translate-y-0.5;
+  }
+  .btn-ghost {
+    @apply btn border border-white/15 text-silver hover:border-white/40 hover:text-white;
+  }
+  .card {
+    @apply bg-obsidian border border-white/5 rounded-2xl transition-all duration-300 ease-out;
+  }
+  .card-hover {
+    @apply card hover:border-white/15 hover:-translate-y-0.5 cursor-pointer;
+  }
+  .input {
+    @apply w-full bg-graphite border border-white/10 rounded-2xl px-5 py-3.5 text-white
+           placeholder:text-white/25 outline-none transition-all duration-300
+           focus:border-neon-pink/50 focus:shadow-glow;
+  }
+  .chip {
+    @apply rounded-full border border-white/15 px-5 py-2.5 text-sm font-medium
+           transition-all duration-300 ease-out cursor-pointer select-none
+           hover:border-white/40;
+  }
+  .chip-active {
+    @apply border-transparent bg-gradient-to-r from-neon-pink to-neon-amber text-black
+           shadow-glow;
+  }
+}
+
+/* Liquid-platinum "C" emblem gradient animation */
+@keyframes emblem-shift {
+  0%, 100% { stop-color: #ff2e9a; }
+  50% { stop-color: #ffb454; }
+}

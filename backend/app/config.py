@@ -1,0 +1,44 @@
+from pydantic_settings import BaseSettings
+
+
+class Settings(BaseSettings):
+    # --- Core ---
+    APP_NAME: str = "JustCarrera"
+    ENV: str = "development"
+    DEBUG: bool = True
+
+    # --- Database ---
+    DATABASE_URL: str = "postgresql://justcarrera:justcarrera@db:5432/justcarrera"
+
+    # --- Redis (rate limiting / cache) ---
+    REDIS_URL: str = "redis://redis:6379/0"
+
+    # --- Auth / JWT ---
+    JWT_SECRET: str = "change-me-in-production"
+    JWT_ALGORITHM: str = "HS256"
+    ACCESS_TOKEN_EXPIRE_MINUTES: int = 60 * 24 * 7  # 7 days
+    COOKIE_NAME: str = "jc_access_token"
+    COOKIE_SECURE: bool = False  # True in production (HTTPS)
+
+    # --- Google OAuth ---
+    GOOGLE_CLIENT_ID: str = ""
+    GOOGLE_CLIENT_SECRET: str = ""
+
+    # --- Third-party APIs (server-side only, never exposed to frontend) ---
+    ANTHROPIC_API_KEY: str = ""
+    GOOGLE_MAPS_API_KEY: str = ""
+    YOUTUBE_API_KEY: str = ""
+
+    # --- Rate limits (token bucket) ---
+    AI_GENERATION_DAILY_LIMIT: int = 5
+    VISION_SCAN_DAILY_LIMIT: int = 5
+
+    # --- CORS ---
+    FRONTEND_ORIGIN: str = "http://localhost:5173"
+
+    class Config:
+        env_file = ".env"
+        extra = "ignore"
+
+
+settings = Settings()

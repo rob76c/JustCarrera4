@@ -1,0 +1,150 @@
+import uuid
+from datetime import datetime, timezone
+
+from sqlalchemy import (
+    Boolean, Column, DateTime, Enum, Float, ForeignKey, Integer,
+    String, Text, UniqueConstraint,
+)
+from sqlalchemy.dialects.postgresql import UUID, JSONB
+from sqlalchemy.orm import relationship
+from geoalchemy2 import Geometry
+
+from ..database import Base
+
+
+def utcnow():
+    return datetime.now(timezone.utc)
+
+
+class User(Base):
+    __tablename__ = "users"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    name = Column(String, nullable=False)
+    email = Column(String, unique=True, nullable=False, index=True)
+    username = Column(String, unique=True, nullable=False, index=True)
+    phone = Column(String, unique=True, nullable=True, index=True)
+    password_hash = Column(String, nullable=True)  # null for OAuth-only accounts
+    google_sub = Column(String, unique=True, nullable=True)
+    role = Column(Enum("trainer", "client", name="user_role"), nullable=False)
+    onboarding_complete = Column(Boolean, default=False, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+    profile = relationship("ClientProfile", back_populates="user", uselist=False)
+    location = relationship("Location", back_populates="user", uselist=False)
+
+
+class ClientProfile(Base):
+    """Answers collected during the 9-screen client onboarding flow."""
+    __tablename__ = "client_profiles"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), unique=True, nullable=False)
+
+    goals = Column(JSONB, default=list)                 # screen 1 (multi-select)
+    fitness_habits = Column(String, nullable=True)      # screen 2
+    fitness_experience = Column(String, nullable=True)  # screen 3
+    workout_location_type = Column(String, nullable=True)  # screen 4
+    gym_place = Column(JSONB, nullable=True)            # screen 5 (Google Places result)
+    equipment_ids = Column(JSONB, default=list)         # screen 6 (list of equipment UUIDs)
+    schedule_mode = Column(String, nullable=True)       # screen 7: 'days_per_week' | 'specific_days'
+    days_per_week = Column(Integer, nullable=True)
+    specific_days = Column(JSONB, default=list)         # ['mon','wed','fri']
+    date_of_birth = Column(String, nullable=True)       # screen 8
+    gender = Column(String, nullable=True)
+    height_cm = Column(Float, nullable=True)
+    weight_kg = Column(Float, nullable=True)
+    attribution = Column(String, nullable=True)         # screen 9
+
+    user = relationship("User", back_populates="profile")
+
+
+class Equipment(Base):
+    __tablename__ = "equipment"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    name = Column(String, nullable=False, unique=True)
+    category = Column(String, nullable=True)
+    is_alternative = Column(Boolean, default=False, nullable=False)
+    parent_equipment_id = Column(UUID(as_uuid=True), ForeignKey("equipment.id"), nullable=True)
+
+    alternatives = relationship("Equipment", remote_side=[id])
+
+
+class Workout(Base):
+    __tablename__ = "workouts"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    title = Column(String, nullable=False)
+    created_by_trainer_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
+    assigned_to_client_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+    exercises = relationship(
+        "Exercise", back_populates="workout",
+        order_by="Exercise.sequence_order", cascade="all, delete-orphan",
+    )
+
+
+class Exercise(Base):
+    __tablename__ = "exercises"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    workout_id = Column(UUID(as_uuid=True), ForeignKey("workouts.id"), nullable=False)
+    sequence_order = Column(Integer, nullable=False)
+    name = Column(String, nullable=False)
+    equipment_id = Column(UUID(as_uuid=True), ForeignKey("equipment.id"), nullable=True)
+
+    workout = relationship("Workout", back_populates="exercises")
+    sets = relationship(
+        "Set", back_populates="exercise",
+        order_by="Set.set_number", cascade="all, delete-orphan",
+    )
+
+
+class Set(Base):
+    __tablename__ = "sets"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    exercise_id = Column(UUID(as_uuid=True), ForeignKey("exercises.id"), nullable=False)
+    set_number = Column(Integer, nullable=False)
+    target_reps = Column(Integer, nullable=True)
+    target_weight = Column(Float, nullable=True)
+    logged_reps = Column(Integer, nullable=True)
+    logged_weight = Column(Float, nullable=True)
+
+    exercise = relationship("Exercise", back_populates="sets")
+
+
+class Location(Base):
+    __tablename__ = "locations"
+
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), primary_key=True)
+    coordinates = Column(Geometry(geometry_type="POINT", srid=4326), nullable=True)
+    is_live = Column(Boolean, default=False, nullable=False)  # Ghost Mode by default
+    updated_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
+
+    user = relationship("User", back_populates="location")
+
+
+class WorkoutLog(Base):
+    """One completed workout on one day — powers the Log tab (calendar,
+    history, totals, streak)."""
+    __tablename__ = "workout_logs"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True)
+    workout_id = Column(UUID(as_uuid=True), ForeignKey("workouts.id", ondelete="SET NULL"), nullable=True)
+    title = Column(String, nullable=False)  # snapshot; survives workout deletion
+    completed_at = Column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class Friendship(Base):
+    """Simple mutual friendship for the Go Live nearby-friends query."""
+    __tablename__ = "friendships"
+    __table_args__ = (UniqueConstraint("user_id", "friend_id"),)
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
+    friend_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
+    created_at = Column(DateTime(timezone=True), default=utcnow)

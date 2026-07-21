@@ -1,0 +1,154 @@
+==================================================================
+JUSTCARRERA — PROGRESS LOG (append-only)
+==================================================================
+
+[2026-07-20] SESSION 1 START
+- Repo was empty. Initialized git repo (branch: main).
+- Created progress.txt (this file). RULE: always APPEND, never overwrite.
+- Plan of record: 6-phase plan (Brand/UI, Architecture, DB Schema,
+  Onboarding, Core Features, Docker). Building full scaffold now.
+
+PLANNED STRUCTURE:
+  /docker-compose.yml        - postgres(PostGIS), redis, backend, frontend, nginx
+  /nginx/nginx.conf          - reverse proxy, TLS-ready, rate limit zone
+  /backend/                  - FastAPI (Python 3.12), SQLAlchemy, JWT auth
+    app/main.py, config.py, database.py
+    app/models/              - users, equipment, workouts, exercises, sets, locations
+    app/routers/             - auth, onboarding, equipment, workouts, ai, vision, youtube, locations, users
+    app/core/                - security (JWT/bcrypt), rate_limit (Redis token bucket)
+    app/seed/                - equipment seed list (from spec)
+  /frontend/                 - React 18 + Vite + Tailwind (dark "GTA VI" theme)
+    src/context/AuthContext.jsx (role-based routing: trainer|client)
+    src/pages/               - Landing, Login, Signup, Onboarding (9 screens),
+                               ClientDashboard, TrainerDashboard, WorkoutBuilder,
+                               ExerciseDetail (YouTube short player), LiveMap
+
+[2026-07-20] BACKEND SCAFFOLD COMPLETE
+- backend/requirements.txt (FastAPI, SQLAlchemy, GeoAlchemy2, redis, anthropic, jose, passlib)
+- app/config.py: pydantic-settings; all secrets via env vars (server-side only)
+- app/database.py: engine + init_postgis() (CREATE EXTENSION postgis)
+- app/models/__init__.py: User, ClientProfile (9-screen onboarding data),
+  Equipment (is_alternative + parent_equipment_id), Workout, Exercise, Set,
+  Location (PostGIS Point 4326, is_live), Friendship
+- app/core/security.py: bcrypt hashing, JWT (HttpOnly cookie for web +
+  Bearer header for future mobile), require_trainer/require_client guards
+- app/core/rate_limit.py: Redis token bucket (Lua script, fail-open in dev),
+  5/day for AI generation + vision scan
+- app/routers/:
+  * auth.py     - signup (email/username/phone+password), login by identifier,
+                  Google OAuth token verify, /me, logout
+  * onboarding.py - GET/PATCH client profile, partial saves per screen
+  * equipment.py  - list + alternatives lookup
+  * workouts.py   - CRUD w/ RLS-style visibility (trainer own / client assigned),
+                  set logging, POST /exercises/{id}/swap = Crowded Gym Fallback
+  * ai.py       - Claude workout generation -> structured JSON w/ equipment IDs
+  * vision.py   - Claude multimodal machine scanner -> adds to client profile
+  * youtube.py  - "How to {exercise}" short lookup, Redis-cached 7 days
+  * locations.py - go-live/ping/ghost + ST_DWithin nearby-friends (geography, meters)
+  * users.py    - client list for trainers, friendships
+- app/seed/equipment_seed.py: full master equipment list (9 categories) +
+  ALTERNATIVES map creating [alt for X] rows for crowded-gym swaps
+- app/main.py: lifespan runs postgis init + create_all + seed; CORS; /api prefix
+- backend/Dockerfile: python:3.12-slim + libpq
+NEXT: frontend (React+Vite+Tailwind dark theme), nginx, docker-compose, .env.example
+
+[2026-07-20] FRONTEND SCAFFOLD COMPLETE
+- React 18 + Vite 6 + Tailwind 3. Dark theme: void #000, obsidian #0B0B0F,
+  graphite #15151C, silver text, neon pink #FF2E9A -> amber #FFB454 gradient.
+- index.css component classes: .btn/.btn-primary/.btn-ghost (rounded-full,
+  300ms ease-out, hover glow), .card/.card-hover (rounded-2xl), .input, .chip.
+- components/Logo.jsx: animated chrome "C" emblem (SVG, 4s pink<->amber sweep)
+  + italic serif wordmark (Playfair Display).
+- components/ui.jsx: SleekSpinner, Chip, SelectCard, Field.
+- components/Shell.jsx: app chrome w/ nav + logout.
+- api/client.js: fetch wrapper, credentials:include (HttpOnly cookie auth).
+- context/AuthContext.jsx: /auth/me bootstrap, login/signup/logout/refresh.
+- App.jsx: route guards — role-based dashboard switch (trainer|client),
+  clients w/o onboarding_complete forced to /onboarding.
+- pages/: Landing (hero + features), Login (identifier+password),
+  Signup (role picker), Onboarding (all 9 screens w/ progress bar, partial
+  PATCH saves per screen, cm/in + kg/lbs toggles), TrainerDashboard
+  (programs + client roster), ClientDashboard (assigned workouts + camera
+  scan upload), WorkoutBuilder (AI prompt -> prefilled builder, manual
+  editing, client assignment), WorkoutDetail (set logging on blur,
+  "Machine occupied?" swap button, vertical 9:16 YouTube short modal),
+  LiveMap (go live / ghost, 30s ping loop, nearby friends list, add friend).
+
+[2026-07-20] INFRA COMPLETE
+- backend/Dockerfile (python:3.12-slim), frontend/Dockerfile (node build ->
+  nginx static), frontend/nginx.conf (SPA fallback).
+- nginx/nginx.conf: gateway w/ limit_req zones (20r/s global, 5r/s auth),
+  /api -> backend:8000, / -> frontend:80, 10m upload cap.
+- docker-compose.yml: db (postgis/postgis:16-3.4 + healthcheck), redis:7,
+  backend, frontend, gateway (port 80). Named volume pgdata.
+- .env.example / .gitignore / README.md. Local .env created for dev
+  (dev-only secrets, NOT committed).
+
+[2026-07-20] SMOKE TESTS — ALL PASSING (full stack in Docker)
+- python compileall: backend syntax OK.
+- npm run build: clean (200KB JS, 18.6KB CSS gzipped ~63KB/4KB).
+- docker compose up: all 5 containers healthy.
+- GET /api/health via gateway: {"status":"ok"}.
+- Equipment seed: 96 rows (71 primary + 25 [alt] rows for crowded-gym swaps).
+- Trainer + client signup -> HttpOnly cookies issued.
+- Onboarding PATCH + complete=true -> onboarding_complete flips.
+- Login by username: OK.
+- Trainer created "Push Day A" assigned to client; client sees it (visibility
+  boundary verified); client logged set (reps 8 / weight 135).
+- Machine swap: Bench Press Machine -> "Barbell [alt for Bench Press Machine]".
+- Locations: go-live OK; nearby-friends returned friend at distance_m=200
+  within 500m radius, correctly empty at radius_m=100; ghost OK (wipes coords).
+- AI endpoint w/o key: clean 503 "AI engine not configured" (no crash).
+- Frontend via gateway: renders, SPA fallback 200, zero console errors.
+
+BUG FIXED THIS SESSION:
+- locations.py nearby-friends 500: "can't adapt type 'WKBElement'" —
+  func.Geography(me.coordinates) bound a WKBElement param. Fixed with
+  scalar_subquery for my point + cast(..., Geography) from geoalchemy2.
+
+KNOWN GAPS / NEXT SESSION TODO:
+1. Google Places autocomplete on onboarding screen 5 is a free-text stub —
+   needs backend proxy route to Places API (GOOGLE_MAPS_API_KEY).
+2. Google Sign-In button not wired in Login/Signup UI (backend /auth/google
+   is ready and verified-token flow implemented).
+3. LiveMap is a list view — no actual map tiles yet (add MapLibre/Leaflet).
+4. DB-level RLS policies not yet applied (visibility currently enforced in
+   app layer queries); add ALTER TABLE ... ENABLE ROW LEVEL SECURITY migration.
+5. Alembic installed but no migrations generated (create_all in lifespan).
+6. AI generation + vision untested against live Claude API (no key in .env);
+   code paths return clean 503 until ANTHROPIC_API_KEY is set.
+7. No automated test suite yet (pytest + httpx TestClient recommended).
+8. git repo initialized but nothing committed yet (user has not requested).
+HOW TO RESUME: docker compose up -d --build, open http://localhost.
+Test accounts: tinatrainer / carlclient (password: password123).
+
+[2026-07-20] LOG TAB + BOTTOM NAVIGATION
+- models: new WorkoutLog table (id, user_id, workout_id nullable w/
+  ondelete=SET NULL, title snapshot, completed_at). Auto-created by
+  lifespan create_all on rebuild.
+- routers/logs.py:
+  * POST /api/logs {workout_id?|title?} - log a completed workout (visibility
+    check on workout_id; freestyle sessions need a title; 422 if neither).
+  * GET /api/logs/summary?tz_offset=N - total_workouts, current_streak,
+    all-time dates for calendar highlights, last 50 entries. tz_offset =
+    JS getTimezoneOffset() minutes (clamped +/-840) so calendar days and
+    streaks follow the CLIENT's local day, not UTC.
+  * DELETE /api/logs/{id} - remove own entry.
+  * Streak rule: consecutive days counting back from local today; anchors on
+    yesterday if today has no log yet (unfinished today doesn't break run).
+- frontend:
+  * Shell.jsx: NEW fixed bottom tab bar (Home / Live / Log) — obsidian
+    backdrop-blur, active tab gets neon pink->amber gradient icon + underline.
+    Header simplified to logo/username/signout. main gets pb-28 clearance.
+  * pages/LogPage.jsx: stat cards (Total workouts, Current streak w/ flame),
+    custom Monday-first month calendar (prev/next nav, trained days filled
+    with neon gradient circle + glow, today outlined), past-workouts list
+    (links to workout when it still exists).
+  * WorkoutDetail.jsx: "Finish workout" button -> POST /logs -> navigates
+    to /log.
+  * App.jsx: /log route (protected).
+- TESTED (all passing): empty summary 0/0; log via workout_id (title
+  snapshot "Push Day A"); freestyle "Morning run"; 422 on empty body;
+  summary 2 workouts / streak 1; tz_offset=420 maps 02:39 UTC Jul-21 logs
+  to Jul-20 local (UTC comparison confirmed); browser render of /log
+  verified via real login (stats, calendar, entries all correct local time).
