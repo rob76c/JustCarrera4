@@ -110,14 +110,24 @@ export default function WorkoutDetail() {
               </div>
             </div>
             <div className="pl-10 space-y-2">
-              <div className="grid grid-cols-[3rem_6rem_6rem_6rem_6rem] gap-3 text-xs text-white/30 uppercase tracking-wider">
-                <span /><span>Target reps</span><span>Target wt</span><span>Done reps</span><span>Done wt</span>
+              <div className="grid grid-cols-[3rem_6rem_6rem_5rem_6rem_6rem] gap-3 text-xs text-white/30 uppercase tracking-wider">
+                <span />
+                <span>{ex.mode === 'time' ? 'Target time' : 'Target reps'}</span>
+                <span>Target wt</span>
+                <span>Rest</span>
+                <span>Done reps</span>
+                <span>Done wt</span>
               </div>
               {ex.sets.map((s) => (
-                <div key={s.id} className="grid grid-cols-[3rem_6rem_6rem_6rem_6rem] gap-3 items-center text-sm">
+                <div key={s.id} className="grid grid-cols-[3rem_6rem_6rem_5rem_6rem_6rem] gap-3 items-center text-sm">
                   <span className="text-white/30">#{s.set_number}</span>
-                  <span className="text-white/60">{s.target_reps ?? '—'}</span>
+                  <span className="text-white/60">
+                    {ex.mode === 'time'
+                      ? (s.target_time_seconds != null ? `${s.target_time_seconds}s` : '—')
+                      : (s.target_reps ?? '—')}
+                  </span>
                   <span className="text-white/60">{s.target_weight ?? '—'}</span>
+                  <span className="text-white/60">{s.rest_seconds != null ? `${s.rest_seconds}s` : '—'}</span>
                   <input className="input py-1.5 px-3" type="number" defaultValue={s.logged_reps ?? ''}
                     onBlur={(e) => logSet(s.id, 'logged_reps', e.target.value)} />
                   <input className="input py-1.5 px-3" type="number" defaultValue={s.logged_weight ?? ''}

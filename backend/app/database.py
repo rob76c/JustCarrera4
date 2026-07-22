@@ -31,6 +31,8 @@ def apply_schema_upgrades():
         "ALTER TABLE exercises ADD COLUMN IF NOT EXISTS mode VARCHAR NOT NULL DEFAULT 'reps'",
         "ALTER TABLE exercises ADD COLUMN IF NOT EXISTS target_time_seconds INTEGER",
         "ALTER TABLE exercises ADD COLUMN IF NOT EXISTS rest_seconds INTEGER",
+        "ALTER TABLE sets ADD COLUMN IF NOT EXISTS target_time_seconds INTEGER",
+        "ALTER TABLE sets ADD COLUMN IF NOT EXISTS rest_seconds INTEGER",
     ]
     with engine.connect() as conn:
         for stmt in statements:

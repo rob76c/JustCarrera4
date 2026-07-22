@@ -17,6 +17,8 @@ class SetIn(BaseModel):
     set_number: int
     target_reps: int | None = None
     target_weight: float | None = None
+    target_time_seconds: int | None = None
+    rest_seconds: int | None = None
 
 
 class ExerciseIn(BaseModel):
@@ -64,6 +66,8 @@ def _serialize(w: Workout) -> dict:
                         "set_number": s.set_number,
                         "target_reps": s.target_reps,
                         "target_weight": s.target_weight,
+                        "target_time_seconds": s.target_time_seconds,
+                        "rest_seconds": s.rest_seconds,
                         "logged_reps": s.logged_reps,
                         "logged_weight": s.logged_weight,
                     }
@@ -124,7 +128,8 @@ def create_workout(body: WorkoutIn, user: User = Depends(require_trainer), db: S
         db.flush()
         for st in ex.sets:
             db.add(Set(exercise_id=e.id, set_number=st.set_number,
-                       target_reps=st.target_reps, target_weight=st.target_weight))
+                       target_reps=st.target_reps, target_weight=st.target_weight,
+                       target_time_seconds=st.target_time_seconds, rest_seconds=st.rest_seconds))
     db.commit()
     return _serialize(_visible_workout(db, str(w.id), user))
 

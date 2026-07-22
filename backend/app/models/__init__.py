@@ -135,6 +135,8 @@ class Set(Base):
     set_number = Column(Integer, nullable=False)
     target_reps = Column(Integer, nullable=True)
     target_weight = Column(Float, nullable=True)
+    target_time_seconds = Column(Integer, nullable=True)  # per-set duration when exercise mode == 'time'
+    rest_seconds = Column(Integer, nullable=True)
     logged_reps = Column(Integer, nullable=True)
     logged_weight = Column(Float, nullable=True)
 

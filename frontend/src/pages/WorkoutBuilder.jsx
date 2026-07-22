@@ -11,25 +11,42 @@ const newUid = () =>
 
 const thumbOf = (ex) => ex?.gifUrls?.['360p'] || ex?.imageUrls?.['360p'] || null;
 
+// Per-set row. Rows are prefilled from the exercise-level goals and can be
+// fine-tuned individually once the card is expanded.
+const rowFrom = (it) => ({ reps: it.reps, weight: it.weight, time: it.timeSeconds, rest: it.rest });
+
 // A catalog exercise dropped into the builder becomes an editable line item.
-const itemFromCatalog = (ex) => ({
-  uid: newUid(),
-  name: ex.name,
-  catalogId: ex.exerciseId,
-  thumb: thumbOf(ex),
-  muscles: ex.targetMuscles || [],
-  equipmentId: null,
-  sets: 3,
-  mode: 'reps', // 'reps' | 'time'
-  reps: 10,
-  timeSeconds: 30,
-  rest: 60,
-});
+const itemFromCatalog = (ex) => {
+  const base = {
+    uid: newUid(),
+    name: ex.name,
+    catalogId: ex.exerciseId,
+    thumb: thumbOf(ex),
+    muscles: ex.targetMuscles || [],
+    equipmentId: null,
+    sets: 3,
+    mode: 'reps', // 'reps' | 'time'
+    reps: 10,
+    weight: '',
+    timeSeconds: 30,
+    rest: 60,
+    expanded: false,
+  };
+  return { ...base, rows: Array.from({ length: 3 }, () => rowFrom(base)) };
+};
 
 const toInt = (v, fallback, min = 0) => {
   const n = parseInt(v, 10);
   return Number.isFinite(n) && n >= min ? n : fallback;
 };
+
+const toFloat = (v) => {
+  const n = parseFloat(v);
+  return Number.isFinite(n) ? n : null;
+};
+
+// Exercise-level goal field -> the per-set row key it prefills.
+const GOAL_TO_ROW_KEY = { reps: 'reps', weight: 'weight', timeSeconds: 'time', rest: 'rest' };
 
 function ModeToggle({ mode, onChange }) {
   const cls = (active) =>
@@ -91,6 +108,32 @@ export default function WorkoutBuilder() {
 
   const updateItem = (uid, fields) =>
     setItems((prev) => prev.map((it) => (it.uid === uid ? { ...it, ...fields } : it)));
+
+  // Editing an exercise-level goal re-prefills that value across every set.
+  const updateGoal = (uid, field, value) =>
+    setItems((prev) => prev.map((it) => {
+      if (it.uid !== uid) return it;
+      const rowKey = GOAL_TO_ROW_KEY[field];
+      return { ...it, [field]: value, rows: it.rows.map((r) => ({ ...r, [rowKey]: value })) };
+    }));
+
+  const updateSetsCount = (uid, raw) =>
+    setItems((prev) => prev.map((it) => {
+      if (it.uid !== uid) return it;
+      const n = parseInt(raw, 10);
+      let rows = it.rows;
+      if (Number.isFinite(n) && n >= 1 && n <= 20) {
+        rows = Array.from({ length: n }, (_, j) => it.rows[j] ?? rowFrom(it));
+      }
+      return { ...it, sets: raw, rows };
+    }));
+
+  const updateRow = (uid, j, fields) =>
+    setItems((prev) => prev.map((it) =>
+      it.uid === uid
+        ? { ...it, rows: it.rows.map((r, idx) => (idx === j ? { ...r, ...fields } : r)) }
+        : it
+    ));
 
   const removeItem = (uid) => setItems((prev) => prev.filter((it) => it.uid !== uid));
 
@@ -160,18 +203,30 @@ export default function WorkoutBuilder() {
       setItems(
         (data.exercises || []).map((e) => {
           const match = catalog.find((c) => c.name.toLowerCase() === (e.name || '').toLowerCase());
-          return {
+          const sets = e.sets?.length ? e.sets : [{}, {}, {}];
+          const base = {
             uid: newUid(),
             name: e.name || '',
             catalogId: match?.exerciseId || null,
             thumb: match ? thumbOf(match) : null,
             muscles: match?.targetMuscles || [],
             equipmentId: e.equipment_id || null,
-            sets: e.sets?.length || 3,
+            sets: sets.length,
             mode: 'reps',
-            reps: e.sets?.[0]?.target_reps ?? 10,
+            reps: sets[0]?.target_reps ?? 10,
+            weight: sets[0]?.target_weight ?? '',
             timeSeconds: 30,
             rest: 60,
+            expanded: false,
+          };
+          return {
+            ...base,
+            rows: sets.map((s) => ({
+              reps: s.target_reps ?? base.reps,
+              weight: s.target_weight ?? base.weight,
+              time: base.timeSeconds,
+              rest: base.rest,
+            })),
           };
         })
       );
@@ -190,19 +245,23 @@ export default function WorkoutBuilder() {
         title,
         assigned_to_client_id: assignTo || null,
         exercises: items.map((it, i) => {
-          const setsCount = toInt(it.sets, 1, 1);
-          const repsVal = toInt(it.reps, 10, 1);
+          const repsGoal = toInt(it.reps, 10, 1);
+          const timeGoal = toInt(it.timeSeconds, 30, 1);
+          const restGoal = toInt(it.rest, 60, 0);
           return {
             sequence_order: i + 1,
             name: it.name,
             equipment_id: it.equipmentId || null,
             catalog_exercise_id: it.catalogId || null,
             mode: it.mode,
-            target_time_seconds: it.mode === 'time' ? toInt(it.timeSeconds, 30, 1) : null,
-            rest_seconds: toInt(it.rest, 60, 0),
-            sets: Array.from({ length: setsCount }, (_, j) => ({
+            target_time_seconds: it.mode === 'time' ? timeGoal : null,
+            rest_seconds: restGoal,
+            sets: it.rows.map((r, j) => ({
               set_number: j + 1,
-              target_reps: it.mode === 'reps' ? repsVal : null,
+              target_reps: it.mode === 'reps' ? toInt(r.reps, repsGoal, 1) : null,
+              target_weight: it.mode === 'reps' ? toFloat(r.weight) : null,
+              target_time_seconds: it.mode === 'time' ? toInt(r.time, timeGoal, 1) : null,
+              rest_seconds: toInt(r.rest, restGoal, 0),
             })),
           };
         }),
@@ -218,6 +277,8 @@ export default function WorkoutBuilder() {
   const indicator = (
     <div className="h-1 rounded-full bg-gradient-to-r from-neon-pink to-neon-amber shadow-glow my-1" />
   );
+
+  const setInput = (props) => <input className="input py-1.5 px-3 w-full" type="number" {...props} />;
 
   return (
     <Shell>
@@ -289,19 +350,30 @@ export default function WorkoutBuilder() {
                         >
                           ⠿
                         </span>
-                        {it.thumb && (
-                          <img
-                            src={it.thumb}
-                            alt={it.name}
-                            className="w-14 h-14 rounded-xl object-cover bg-graphite shrink-0"
-                            draggable={false}
-                          />
-                        )}
-                        <div className="flex-1 min-w-0">
-                          <div className="text-white font-semibold capitalize truncate">{it.name}</div>
-                          {it.muscles.length > 0 && (
-                            <div className="text-white/30 text-xs mt-0.5 capitalize">{it.muscles.join(', ')}</div>
+                        {/* Clicking the header expands per-set editing */}
+                        <div
+                          className="flex items-center gap-3 flex-1 min-w-0 cursor-pointer group"
+                          title={it.expanded ? 'Collapse sets' : 'Click to edit each set'}
+                          onClick={() => updateItem(it.uid, { expanded: !it.expanded })}
+                        >
+                          {it.thumb && (
+                            <img
+                              src={it.thumb}
+                              alt={it.name}
+                              className="w-14 h-14 rounded-xl object-cover bg-graphite shrink-0"
+                              draggable={false}
+                            />
                           )}
+                          <div className="flex-1 min-w-0">
+                            <div className="text-white font-semibold capitalize truncate group-hover:text-neon-amber transition-colors">
+                              {it.name}
+                            </div>
+                            <div className="text-white/30 text-xs mt-0.5 capitalize">
+                              {it.muscles.join(', ')}
+                              {it.muscles.length > 0 && ' · '}
+                              <span className="normal-case">{it.expanded ? 'collapse sets ▴' : 'edit sets ▾'}</span>
+                            </div>
+                          </div>
                         </div>
                         <button
                           className="text-white/20 hover:text-neon-pink transition-colors"
@@ -312,29 +384,39 @@ export default function WorkoutBuilder() {
                         </button>
                       </div>
 
+                      {/* Exercise-level goals — prefill every set below */}
                       <div className="flex flex-wrap items-end gap-3 mt-4 pl-8">
                         <MiniField label="Sets">
                           <input
-                            className="input py-2 px-3 w-20" type="number" min="1"
+                            className="input py-2 px-3 w-20" type="number" min="1" max="20"
                             value={it.sets}
-                            onChange={(e) => updateItem(it.uid, { sets: e.target.value })}
+                            onChange={(e) => updateSetsCount(it.uid, e.target.value)}
                           />
                         </MiniField>
                         <ModeToggle mode={it.mode} onChange={(mode) => updateItem(it.uid, { mode })} />
                         {it.mode === 'reps' ? (
-                          <MiniField label="Reps">
-                            <input
-                              className="input py-2 px-3 w-24" type="number" min="1"
-                              value={it.reps}
-                              onChange={(e) => updateItem(it.uid, { reps: e.target.value })}
-                            />
-                          </MiniField>
+                          <>
+                            <MiniField label="Reps goal">
+                              <input
+                                className="input py-2 px-3 w-24" type="number" min="1"
+                                value={it.reps}
+                                onChange={(e) => updateGoal(it.uid, 'reps', e.target.value)}
+                              />
+                            </MiniField>
+                            <MiniField label="Weight goal">
+                              <input
+                                className="input py-2 px-3 w-24" type="number" min="0" step="2.5" placeholder="—"
+                                value={it.weight}
+                                onChange={(e) => updateGoal(it.uid, 'weight', e.target.value)}
+                              />
+                            </MiniField>
+                          </>
                         ) : (
                           <MiniField label="Time (sec)">
                             <input
                               className="input py-2 px-3 w-24" type="number" min="1"
                               value={it.timeSeconds}
-                              onChange={(e) => updateItem(it.uid, { timeSeconds: e.target.value })}
+                              onChange={(e) => updateGoal(it.uid, 'timeSeconds', e.target.value)}
                             />
                           </MiniField>
                         )}
@@ -342,10 +424,63 @@ export default function WorkoutBuilder() {
                           <input
                             className="input py-2 px-3 w-24" type="number" min="0" step="5"
                             value={it.rest}
-                            onChange={(e) => updateItem(it.uid, { rest: e.target.value })}
+                            onChange={(e) => updateGoal(it.uid, 'rest', e.target.value)}
                           />
                         </MiniField>
                       </div>
+
+                      {/* Expanded: fine-tune each set individually */}
+                      {it.expanded && (
+                        <div className="mt-4 pl-8">
+                          <div className={`grid gap-2 items-center text-[11px] text-white/35 uppercase tracking-wider mb-2 ${
+                            it.mode === 'reps' ? 'grid-cols-[3rem_1fr_1fr_1fr]' : 'grid-cols-[3rem_1fr_1fr]'
+                          }`}>
+                            <span>Set</span>
+                            {it.mode === 'reps' ? (
+                              <>
+                                <span>Reps goal</span>
+                                <span>Weight goal</span>
+                              </>
+                            ) : (
+                              <span>Time (sec)</span>
+                            )}
+                            <span>Rest (sec)</span>
+                          </div>
+                          <div className="space-y-2">
+                            {it.rows.map((r, j) => (
+                              <div
+                                key={j}
+                                className={`grid gap-2 items-center ${
+                                  it.mode === 'reps' ? 'grid-cols-[3rem_1fr_1fr_1fr]' : 'grid-cols-[3rem_1fr_1fr]'
+                                }`}
+                              >
+                                <span className="text-white/30 text-sm">#{j + 1}</span>
+                                {it.mode === 'reps' ? (
+                                  <>
+                                    {setInput({
+                                      min: 1, value: r.reps,
+                                      onChange: (e) => updateRow(it.uid, j, { reps: e.target.value }),
+                                    })}
+                                    {setInput({
+                                      min: 0, step: 2.5, placeholder: '—', value: r.weight,
+                                      onChange: (e) => updateRow(it.uid, j, { weight: e.target.value }),
+                                    })}
+                                  </>
+                                ) : (
+                                  setInput({
+                                    min: 1, value: r.time,
+                                    onChange: (e) => updateRow(it.uid, j, { time: e.target.value }),
+                                  })
+                                )}
+                                {setInput({
+                                  min: 0, step: 5, value: r.rest,
+                                  onChange: (e) => updateRow(it.uid, j, { rest: e.target.value }),
+                                })}
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   </div>
                 ))}
