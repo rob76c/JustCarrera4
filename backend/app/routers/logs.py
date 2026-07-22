@@ -68,6 +68,32 @@ def summary(
     db: Session = Depends(get_db),
 ):
     tz_offset = max(-840, min(840, tz_offset))
+
+    # Trainers see the programs they built — one entry per workout, stamped
+    # at creation time. Nothing is written when they visit the Trainer Log.
+    if user.role == "trainer":
+        workouts = (
+            db.query(Workout)
+            .filter(Workout.created_by_trainer_id == user.id)
+            .order_by(Workout.created_at.desc())
+            .all()
+        )
+        dates = {(w.created_at - timedelta(minutes=tz_offset)).date() for w in workouts if w.created_at}
+        return {
+            "total_workouts": len(workouts),
+            "current_streak": _current_streak(dates, tz_offset),
+            "dates": sorted(d.isoformat() for d in dates),
+            "entries": [
+                {
+                    "id": str(w.id),
+                    "title": w.title,
+                    "workout_id": str(w.id),
+                    "completed_at": w.created_at.isoformat() if w.created_at else None,
+                }
+                for w in workouts[:50]
+            ],
+        }
+
     logs = (
         db.query(WorkoutLog)
         .filter(WorkoutLog.user_id == user.id)

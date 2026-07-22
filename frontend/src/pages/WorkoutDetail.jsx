@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import Shell from '../components/Shell';
 import { SleekSpinner } from '../components/ui';
@@ -80,8 +80,17 @@ export default function WorkoutDetail() {
 
   return (
     <Shell>
-      <h1 className="text-white text-3xl font-bold mb-2">{workout.title}</h1>
-      <p className="text-white/40 mb-8">{workout.exercises.length} exercises</p>
+      <div className="flex items-start justify-between gap-4 mb-8">
+        <div>
+          <h1 className="text-white text-3xl font-bold mb-2">{workout.title}</h1>
+          <p className="text-white/40">{workout.exercises.length} exercises</p>
+        </div>
+        {user?.role === 'trainer' && (
+          <Link to={`/workouts/${id}/edit`} className="btn-ghost text-sm py-2 whitespace-nowrap">
+            ✎ Edit workout
+          </Link>
+        )}
+      </div>
       {notice && <div className="card p-4 mb-6 text-neon-amber text-sm">{notice}</div>}
 
       <div className="space-y-4">
@@ -140,9 +149,15 @@ export default function WorkoutDetail() {
       </div>
 
       <div className="mt-10 flex justify-center">
-        <button className="btn-primary px-12 py-4 text-lg shadow-glow" onClick={finish} disabled={finishing}>
-          {finishing ? 'Logging…' : '✓ Finish workout'}
-        </button>
+        {user?.role === 'trainer' ? (
+          <button className="btn-primary px-12 py-4 text-lg shadow-glow" onClick={() => navigate('/log')}>
+            Go to Trainer Log
+          </button>
+        ) : (
+          <button className="btn-primary px-12 py-4 text-lg shadow-glow" onClick={finish} disabled={finishing}>
+            {finishing ? 'Logging…' : '✓ Finish workout'}
+          </button>
+        )}
       </div>
 
       {playing && <ShortPlayer exerciseName={playing} onClose={() => setPlaying(null)} />}

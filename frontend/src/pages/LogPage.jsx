@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../api/client';
 import Shell from '../components/Shell';
 import { SleekSpinner } from '../components/ui';
+import { useAuth } from '../context/AuthContext';
 
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
   'July', 'August', 'September', 'October', 'November', 'December'];
@@ -74,6 +75,8 @@ function StatCard({ label, value, accent }) {
 }
 
 export default function LogPage() {
+  const { user } = useAuth();
+  const isTrainer = user?.role === 'trainer';
   const [data, setData] = useState(null);
 
   useEffect(() => {
@@ -88,10 +91,10 @@ export default function LogPage() {
 
   return (
     <Shell>
-      <h1 className="text-white text-3xl font-bold mb-8">Training log</h1>
+      <h1 className="text-white text-3xl font-bold mb-8">{isTrainer ? 'Trainer log' : 'Training log'}</h1>
 
       <div className="grid grid-cols-2 gap-4 mb-8">
-        <StatCard label="Total workouts" value={data.total_workouts} />
+        <StatCard label={isTrainer ? 'Workouts built' : 'Total workouts'} value={data.total_workouts} />
         <StatCard label="Current streak" value={`${data.current_streak}🔥`} accent />
       </div>
 
@@ -102,10 +105,14 @@ export default function LogPage() {
         </section>
 
         <section>
-          <h2 className="text-white/50 text-sm font-semibold uppercase tracking-wider mb-4">Past workouts</h2>
+          <h2 className="text-white/50 text-sm font-semibold uppercase tracking-wider mb-4">
+            {isTrainer ? 'Recent activity' : 'Past workouts'}
+          </h2>
           {data.entries.length === 0 ? (
             <div className="card p-10 text-center text-white/30">
-              No workouts logged yet. Finish a workout and it lands here.
+              {isTrainer
+                ? 'No workouts built yet. Create one and it lands here.'
+                : 'No workouts logged yet. Finish a workout and it lands here.'}
             </div>
           ) : (
             <div className="space-y-3">
@@ -116,6 +123,7 @@ export default function LogPage() {
                     <div>
                       <div className="text-white font-semibold">{e.title}</div>
                       <div className="text-white/40 text-sm mt-1">
+                        {isTrainer && 'Created · '}
                         {d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })}
                         {' · '}
                         {d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}

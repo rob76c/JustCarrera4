@@ -104,18 +104,10 @@ def list_workouts(user: User = Depends(get_current_user), db: Session = Depends(
     return [_serialize(w) for w in q.order_by(Workout.created_at.desc()).all()]
 
 
-@router.post("", status_code=201)
-def create_workout(body: WorkoutIn, user: User = Depends(require_trainer), db: Session = Depends(get_db)):
-    w = Workout(
-        title=body.title,
-        created_by_trainer_id=user.id,
-        assigned_to_client_id=uuid.UUID(body.assigned_to_client_id) if body.assigned_to_client_id else None,
-    )
-    db.add(w)
-    db.flush()
-    for ex in body.exercises:
+def _add_exercises(db: Session, workout: Workout, exercises: list[ExerciseIn]) -> None:
+    for ex in exercises:
         e = Exercise(
-            workout_id=w.id,
+            workout_id=workout.id,
             sequence_order=ex.sequence_order,
             name=ex.name,
             equipment_id=uuid.UUID(ex.equipment_id) if ex.equipment_id else None,
@@ -130,8 +122,35 @@ def create_workout(body: WorkoutIn, user: User = Depends(require_trainer), db: S
             db.add(Set(exercise_id=e.id, set_number=st.set_number,
                        target_reps=st.target_reps, target_weight=st.target_weight,
                        target_time_seconds=st.target_time_seconds, rest_seconds=st.rest_seconds))
+
+
+@router.post("", status_code=201)
+def create_workout(body: WorkoutIn, user: User = Depends(require_trainer), db: Session = Depends(get_db)):
+    w = Workout(
+        title=body.title,
+        created_by_trainer_id=user.id,
+        assigned_to_client_id=uuid.UUID(body.assigned_to_client_id) if body.assigned_to_client_id else None,
+    )
+    db.add(w)
+    db.flush()
+    _add_exercises(db, w, body.exercises)
     db.commit()
     return _serialize(_visible_workout(db, str(w.id), user))
+
+
+@router.put("/{workout_id}")
+def update_workout(workout_id: str, body: WorkoutIn, user: User = Depends(require_trainer), db: Session = Depends(get_db)):
+    w = _visible_workout(db, workout_id, user)
+    if w.created_by_trainer_id != user.id:
+        raise HTTPException(status_code=403, detail="Not your workout")
+    w.title = body.title
+    w.assigned_to_client_id = uuid.UUID(body.assigned_to_client_id) if body.assigned_to_client_id else None
+    # Replace the whole exercise tree; delete-orphan cascade removes old sets.
+    w.exercises.clear()
+    db.flush()
+    _add_exercises(db, w, body.exercises)
+    db.commit()
+    return _serialize(_visible_workout(db, workout_id, user))
 
 
 @router.get("/{workout_id}")

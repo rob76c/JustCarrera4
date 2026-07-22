@@ -39,6 +39,7 @@ export default function App() {
           <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />
           <Route path="/workouts" element={<Protected><TrainerWorkouts /></Protected>} />
           <Route path="/workouts/new" element={<Protected><WorkoutBuilder /></Protected>} />
+          <Route path="/workouts/:id/edit" element={<Protected><WorkoutBuilder /></Protected>} />
           <Route path="/workouts/:id" element={<Protected><WorkoutDetail /></Protected>} />
           <Route path="/live" element={<Protected><LiveMap /></Protected>} />
           <Route path="/log" element={<Protected><LogPage /></Protected>} />

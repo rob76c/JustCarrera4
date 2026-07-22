@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import Shell from '../components/Shell';
-import { Field } from '../components/ui';
+import { Field, SleekSpinner } from '../components/ui';
 
 const newUid = () =>
   (typeof crypto !== 'undefined' && crypto.randomUUID)
@@ -33,6 +33,36 @@ const itemFromCatalog = (ex) => {
     expanded: false,
   };
   return { ...base, rows: Array.from({ length: 3 }, () => rowFrom(base)) };
+};
+
+// A saved workout exercise (from GET /workouts/:id) back into a builder item.
+const itemFromSaved = (ex, catalog) => {
+  const cat = catalog.find((c) => c.exerciseId === ex.catalog_exercise_id);
+  const first = ex.sets[0] || {};
+  const base = {
+    uid: newUid(),
+    name: ex.name,
+    catalogId: ex.catalog_exercise_id || null,
+    thumb: cat ? thumbOf(cat) : null,
+    muscles: cat?.targetMuscles || [],
+    equipmentId: ex.equipment_id || null,
+    sets: ex.sets.length || 3,
+    mode: ex.mode === 'time' ? 'time' : 'reps',
+    reps: first.target_reps ?? 10,
+    weight: first.target_weight ?? '',
+    timeSeconds: ex.target_time_seconds ?? first.target_time_seconds ?? 30,
+    rest: ex.rest_seconds ?? first.rest_seconds ?? 60,
+    expanded: false,
+  };
+  const rows = ex.sets.length
+    ? ex.sets.map((s) => ({
+        reps: s.target_reps ?? base.reps,
+        weight: s.target_weight ?? '',
+        time: s.target_time_seconds ?? base.timeSeconds,
+        rest: s.rest_seconds ?? base.rest,
+      }))
+    : Array.from({ length: 3 }, () => rowFrom(base));
+  return { ...base, rows };
 };
 
 const toInt = (v, fallback, min = 0) => {
@@ -74,6 +104,8 @@ function MiniField({ label, children }) {
 
 export default function WorkoutBuilder() {
   const navigate = useNavigate();
+  const { id: editId } = useParams(); // present when editing an existing workout
+  const [loading, setLoading] = useState(!!editId);
   const [title, setTitle] = useState('');
   const [assignTo, setAssignTo] = useState('');
   const [clients, setClients] = useState([]);
@@ -93,8 +125,22 @@ export default function WorkoutBuilder() {
 
   useEffect(() => {
     api.get('/users/clients').then(setClients).catch(() => {});
-    api.get('/exercises').then(setCatalog).catch(() => {});
-  }, []);
+    if (!editId) {
+      api.get('/exercises').then(setCatalog).catch(() => {});
+      return;
+    }
+    // Edit mode: the catalog must be loaded before mapping saved exercises
+    // back to items (thumbnails and muscle tags come from it).
+    Promise.all([api.get('/exercises'), api.get(`/workouts/${editId}`)])
+      .then(([cat, w]) => {
+        setCatalog(cat);
+        setTitle(w.title || '');
+        setAssignTo(w.assigned_to_client_id || '');
+        setItems(w.exercises.map((ex) => itemFromSaved(ex, cat)));
+      })
+      .catch((err) => setError(err.message))
+      .finally(() => setLoading(false));
+  }, [editId]);
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
@@ -241,7 +287,7 @@ export default function WorkoutBuilder() {
     setSaving(true);
     setError('');
     try {
-      const w = await api.post('/workouts', {
+      const payload = {
         title,
         assigned_to_client_id: assignTo || null,
         exercises: items.map((it, i) => {
@@ -265,7 +311,10 @@ export default function WorkoutBuilder() {
             })),
           };
         }),
-      });
+      };
+      const w = editId
+        ? await api.put(`/workouts/${editId}`, payload)
+        : await api.post('/workouts', payload);
       navigate(`/workouts/${w.id}`);
     } catch (err) {
       setError(err.message);
@@ -280,9 +329,11 @@ export default function WorkoutBuilder() {
 
   const setInput = (props) => <input className="input py-1.5 px-3 w-full" type="number" {...props} />;
 
+  if (loading) return <SleekSpinner />;
+
   return (
     <Shell>
-      <h1 className="text-white text-3xl font-bold mb-2">Build a workout</h1>
+      <h1 className="text-white text-3xl font-bold mb-2">{editId ? 'Edit workout' : 'Build a workout'}</h1>
       <p className="text-white/40 mb-8">Drag exercises from the library on the right into your session.</p>
 
       <div className="grid lg:grid-cols-[1fr_360px] gap-8 items-start">
@@ -491,7 +542,7 @@ export default function WorkoutBuilder() {
 
           <div className="flex items-center gap-4 mt-6">
             <button className="btn-primary" onClick={save} disabled={saving || !title.trim() || items.length === 0}>
-              {saving ? 'Saving…' : 'Save workout'}
+              {saving ? 'Saving…' : editId ? 'Save changes' : 'Save workout'}
             </button>
             {error && <span className="text-neon-pink text-sm">{error}</span>}
           </div>
