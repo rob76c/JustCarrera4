@@ -9,7 +9,7 @@ from sqlalchemy.orm import Session
 from ..config import settings
 from ..core.security import create_access_token, get_current_user, hash_password, verify_password
 from ..database import get_db
-from ..models import Location, User
+from ..models import Location, User, utcnow
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 
@@ -82,6 +82,7 @@ def signup(body: SignupRequest, response: Response, db: Session = Depends(get_db
         password_hash=hash_password(body.password),
         role=body.role,
     )
+    user.last_login_at = utcnow()
     db.add(user)
     db.flush()
     db.add(Location(user_id=user.id, is_live=False))  # Ghost Mode by default
@@ -103,6 +104,8 @@ def login(body: LoginRequest, response: Response, db: Session = Depends(get_db))
     if not user or not user.password_hash or not verify_password(body.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid credentials")
 
+    user.last_login_at = utcnow()
+    db.commit()
     _set_auth_cookie(response, create_access_token(user.id, user.role))
     return _user_out(user)
 
@@ -147,6 +150,8 @@ async def google_auth(body: GoogleAuthRequest, response: Response, db: Session =
         db.commit()
         db.refresh(user)
 
+    user.last_login_at = utcnow()
+    db.commit()
     _set_auth_cookie(response, create_access_token(user.id, user.role))
     return _user_out(user)
 

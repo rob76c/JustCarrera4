@@ -33,6 +33,14 @@ def apply_schema_upgrades():
         "ALTER TABLE exercises ADD COLUMN IF NOT EXISTS rest_seconds INTEGER",
         "ALTER TABLE sets ADD COLUMN IF NOT EXISTS target_time_seconds INTEGER",
         "ALTER TABLE sets ADD COLUMN IF NOT EXISTS rest_seconds INTEGER",
+        "ALTER TABLE users ADD COLUMN IF NOT EXISTS last_login_at TIMESTAMPTZ",
+        "ALTER TABLE client_profiles ADD COLUMN IF NOT EXISTS country VARCHAR",
+        "ALTER TABLE client_profiles ADD COLUMN IF NOT EXISTS state_province VARCHAR",
+        "ALTER TABLE client_profiles ADD COLUMN IF NOT EXISTS timezone VARCHAR",
+        "ALTER TABLE client_profiles ADD COLUMN IF NOT EXISTS calendar_lookahead_days INTEGER DEFAULT 7",
+        "ALTER TABLE client_profiles ADD COLUMN IF NOT EXISTS units VARCHAR DEFAULT 'imperial'",
+        "ALTER TABLE client_profiles ADD COLUMN IF NOT EXISTS meal_workflow VARCHAR DEFAULT 'manual'",
+        "ALTER TABLE client_profiles ADD COLUMN IF NOT EXISTS trial_status VARCHAR DEFAULT 'active'",
     ]
     with engine.connect() as conn:
         for stmt in statements:

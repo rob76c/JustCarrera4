@@ -28,6 +28,7 @@ class User(Base):
     google_sub = Column(String, unique=True, nullable=True)
     role = Column(Enum("trainer", "client", name="user_role"), nullable=False)
     onboarding_complete = Column(Boolean, default=False, nullable=False)
+    last_login_at = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime(timezone=True), default=utcnow)
 
     profile = relationship("ClientProfile", back_populates="user", uselist=False)
@@ -55,6 +56,15 @@ class ClientProfile(Base):
     height_cm = Column(Float, nullable=True)
     weight_kg = Column(Float, nullable=True)
     attribution = Column(String, nullable=True)         # screen 9
+
+    # Account/preference fields surfaced in the trainer's client summary.
+    country = Column(String, nullable=True)
+    state_province = Column(String, nullable=True)
+    timezone = Column(String, nullable=True)
+    calendar_lookahead_days = Column(Integer, default=7)
+    units = Column(String, default="imperial")          # 'imperial' | 'metric'
+    meal_workflow = Column(String, default="manual")
+    trial_status = Column(String, default="active")
 
     user = relationship("User", back_populates="profile")
 

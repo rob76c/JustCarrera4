@@ -13,6 +13,7 @@ const TRAINER_TABS = [
   { to: '/dashboard', label: 'Home', icon: '⌂' },
   { to: '/live', label: 'Live', icon: '◉' },
   { to: '/workouts', label: 'Workouts', icon: '▦' },
+  { to: '/clients', label: 'Clients', icon: '⚇' },
 ];
 
 export default function Shell({ children }) {
@@ -42,7 +43,7 @@ export default function Shell({ children }) {
 
       {/* Bottom tab bar */}
       <nav className="fixed bottom-0 inset-x-0 z-40 bg-obsidian/90 backdrop-blur-md border-t border-white/10">
-        <div className="max-w-md mx-auto grid grid-cols-3">
+        <div className={`max-w-md mx-auto grid ${tabs.length === 4 ? 'grid-cols-4' : 'grid-cols-3'}`}>
           {tabs.map((t) => (
             <NavLink
               key={t.to}
