@@ -71,6 +71,25 @@ class Equipment(Base):
     alternatives = relationship("Equipment", remote_side=[id])
 
 
+class ExerciseCatalog(Base):
+    """Master exercise library powering the trainer's drag-and-drop chooser."""
+    __tablename__ = "exercise_catalog"
+
+    id = Column(String, primary_key=True)  # ExerciseDB id, e.g. "edb_2Gp7xOe"
+    name = Column(String, nullable=False, index=True)
+    body_parts = Column(JSONB, default=list)
+    target_muscles = Column(JSONB, default=list)
+    secondary_muscles = Column(JSONB, default=list)
+    equipments = Column(JSONB, default=list)
+    difficulty = Column(String, nullable=True)
+    exercise_types = Column(JSONB, default=list)
+    image_urls = Column(JSONB, default=dict)
+    gif_urls = Column(JSONB, default=dict)
+    overview = Column(Text, nullable=True)
+    instructions = Column(JSONB, default=list)
+    related_exercise_ids = Column(JSONB, default=list)
+
+
 class Workout(Base):
     __tablename__ = "workouts"
 
@@ -94,6 +113,12 @@ class Exercise(Base):
     sequence_order = Column(Integer, nullable=False)
     name = Column(String, nullable=False)
     equipment_id = Column(UUID(as_uuid=True), ForeignKey("equipment.id"), nullable=True)
+    # Plain string (no FK) so the lightweight startup migration stays a simple
+    # ADD COLUMN; rows survive catalog edits.
+    catalog_exercise_id = Column(String, nullable=True)
+    mode = Column(String, default="reps", nullable=False)  # 'reps' | 'time'
+    target_time_seconds = Column(Integer, nullable=True)   # per-set duration when mode == 'time'
+    rest_seconds = Column(Integer, nullable=True)          # rest between sets
 
     workout = relationship("Workout", back_populates="exercises")
     sets = relationship(

@@ -1,34 +1,154 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api } from '../api/client';
 import Shell from '../components/Shell';
 import { Field } from '../components/ui';
 
-const emptySet = (n) => ({ set_number: n, target_reps: 10, target_weight: null });
-const emptyExercise = (order) => ({ sequence_order: order, name: '', equipment_id: null, sets: [emptySet(1), emptySet(2), emptySet(3)] });
+const newUid = () =>
+  (typeof crypto !== 'undefined' && crypto.randomUUID)
+    ? crypto.randomUUID()
+    : Math.random().toString(36).slice(2);
+
+const thumbOf = (ex) => ex?.gifUrls?.['360p'] || ex?.imageUrls?.['360p'] || null;
+
+// A catalog exercise dropped into the builder becomes an editable line item.
+const itemFromCatalog = (ex) => ({
+  uid: newUid(),
+  name: ex.name,
+  catalogId: ex.exerciseId,
+  thumb: thumbOf(ex),
+  muscles: ex.targetMuscles || [],
+  equipmentId: null,
+  sets: 3,
+  mode: 'reps', // 'reps' | 'time'
+  reps: 10,
+  timeSeconds: 30,
+  rest: 60,
+});
+
+const toInt = (v, fallback, min = 0) => {
+  const n = parseInt(v, 10);
+  return Number.isFinite(n) && n >= min ? n : fallback;
+};
+
+function ModeToggle({ mode, onChange }) {
+  const cls = (active) =>
+    `px-4 py-1.5 text-xs font-semibold transition-all duration-300 ${
+      active
+        ? 'bg-gradient-to-r from-neon-pink to-neon-amber text-black'
+        : 'text-white/40 hover:text-white'
+    }`;
+  return (
+    <div className="flex rounded-full border border-white/10 overflow-hidden self-end mb-0.5">
+      <button type="button" className={cls(mode === 'reps')} onClick={() => onChange('reps')}>Reps</button>
+      <button type="button" className={cls(mode === 'time')} onClick={() => onChange('time')}>Time</button>
+    </div>
+  );
+}
+
+function MiniField({ label, children }) {
+  return (
+    <label className="block">
+      <span className="block text-[11px] text-white/35 uppercase tracking-wider mb-1">{label}</span>
+      {children}
+    </label>
+  );
+}
 
 export default function WorkoutBuilder() {
   const navigate = useNavigate();
   const [title, setTitle] = useState('');
-  const [exercises, setExercises] = useState([emptyExercise(1)]);
-  const [clients, setClients] = useState([]);
-  const [equipment, setEquipment] = useState([]);
   const [assignTo, setAssignTo] = useState('');
+  const [clients, setClients] = useState([]);
+  const [catalog, setCatalog] = useState([]);
+  const [query, setQuery] = useState('');
+  const [items, setItems] = useState([]);
   const [aiPrompt, setAiPrompt] = useState('');
   const [aiBusy, setAiBusy] = useState(false);
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
 
+  // Drag state: what is being dragged (ref — no re-render needed) and where
+  // it would land (state — drives the insertion indicator).
+  const dragRef = useRef(null);
+  const [overIndex, setOverIndex] = useState(null);
+  const [dragging, setDragging] = useState(false);
+
   useEffect(() => {
     api.get('/users/clients').then(setClients).catch(() => {});
-    api.get('/equipment').then(setEquipment).catch(() => {});
+    api.get('/exercises').then(setCatalog).catch(() => {});
   }, []);
 
-  const updateExercise = (i, fields) =>
-    setExercises(exercises.map((e, idx) => (idx === i ? { ...e, ...fields } : e)));
+  const filtered = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (!q) return catalog;
+    return catalog.filter((ex) =>
+      [ex.name, ...(ex.bodyParts || []), ...(ex.targetMuscles || []),
+        ...(ex.secondaryMuscles || []), ...(ex.equipments || []), ex.difficulty || '']
+        .join(' ').toLowerCase().includes(q)
+    );
+  }, [catalog, query]);
 
-  const updateSet = (i, j, fields) =>
-    updateExercise(i, { sets: exercises[i].sets.map((s, idx) => (idx === j ? { ...s, ...fields } : s)) });
+  const updateItem = (uid, fields) =>
+    setItems((prev) => prev.map((it) => (it.uid === uid ? { ...it, ...fields } : it)));
+
+  const removeItem = (uid) => setItems((prev) => prev.filter((it) => it.uid !== uid));
+
+  const clearDrag = () => {
+    dragRef.current = null;
+    setOverIndex(null);
+    setDragging(false);
+  };
+
+  const startCatalogDrag = (e, ex) => {
+    dragRef.current = { type: 'catalog', ex };
+    e.dataTransfer.setData('text/plain', ex.name); // required by Firefox to start a drag
+    e.dataTransfer.effectAllowed = 'copyMove';
+    setDragging(true);
+  };
+
+  const startReorderDrag = (e, uid) => {
+    dragRef.current = { type: 'reorder', uid };
+    e.dataTransfer.setData('text/plain', uid);
+    e.dataTransfer.effectAllowed = 'move';
+    setDragging(true);
+  };
+
+  const dragOverCard = (e, i) => {
+    e.preventDefault();
+    const r = e.currentTarget.getBoundingClientRect();
+    setOverIndex(e.clientY < r.top + r.height / 2 ? i : i + 1);
+  };
+
+  const dragOverZone = (e) => {
+    e.preventDefault();
+    if (items.length === 0) setOverIndex(0);
+  };
+
+  const leaveZone = (e) => {
+    if (!e.currentTarget.contains(e.relatedTarget)) setOverIndex(null);
+  };
+
+  const drop = (e) => {
+    e.preventDefault();
+    const d = dragRef.current;
+    if (!d) return clearDrag();
+    const at = overIndex ?? items.length;
+    setItems((prev) => {
+      const next = [...prev];
+      if (d.type === 'catalog') {
+        next.splice(at, 0, itemFromCatalog(d.ex));
+      } else {
+        const from = next.findIndex((it) => it.uid === d.uid);
+        if (from !== -1) {
+          const [moved] = next.splice(from, 1);
+          next.splice(at > from ? at - 1 : at, 0, moved);
+        }
+      }
+      return next;
+    });
+    clearDrag();
+  };
 
   const generate = async () => {
     if (!aiPrompt.trim()) return;
@@ -37,17 +157,23 @@ export default function WorkoutBuilder() {
     try {
       const data = await api.post('/ai/generate-workout', { prompt: aiPrompt });
       setTitle(data.title || title);
-      setExercises(
-        (data.exercises || []).map((e, i) => ({
-          sequence_order: e.sequence_order ?? i + 1,
-          name: e.name || '',
-          equipment_id: e.equipment_id || null,
-          sets: (e.sets || []).map((s, j) => ({
-            set_number: s.set_number ?? j + 1,
-            target_reps: s.target_reps ?? null,
-            target_weight: s.target_weight ?? null,
-          })),
-        }))
+      setItems(
+        (data.exercises || []).map((e) => {
+          const match = catalog.find((c) => c.name.toLowerCase() === (e.name || '').toLowerCase());
+          return {
+            uid: newUid(),
+            name: e.name || '',
+            catalogId: match?.exerciseId || null,
+            thumb: match ? thumbOf(match) : null,
+            muscles: match?.targetMuscles || [],
+            equipmentId: e.equipment_id || null,
+            sets: e.sets?.length || 3,
+            mode: 'reps',
+            reps: e.sets?.[0]?.target_reps ?? 10,
+            timeSeconds: 30,
+            rest: 60,
+          };
+        })
       );
     } catch (err) {
       setError(err.message);
@@ -63,9 +189,23 @@ export default function WorkoutBuilder() {
       const w = await api.post('/workouts', {
         title,
         assigned_to_client_id: assignTo || null,
-        exercises: exercises
-          .filter((e) => e.name.trim())
-          .map((e, i) => ({ ...e, sequence_order: i + 1 })),
+        exercises: items.map((it, i) => {
+          const setsCount = toInt(it.sets, 1, 1);
+          const repsVal = toInt(it.reps, 10, 1);
+          return {
+            sequence_order: i + 1,
+            name: it.name,
+            equipment_id: it.equipmentId || null,
+            catalog_exercise_id: it.catalogId || null,
+            mode: it.mode,
+            target_time_seconds: it.mode === 'time' ? toInt(it.timeSeconds, 30, 1) : null,
+            rest_seconds: toInt(it.rest, 60, 0),
+            sets: Array.from({ length: setsCount }, (_, j) => ({
+              set_number: j + 1,
+              target_reps: it.mode === 'reps' ? repsVal : null,
+            })),
+          };
+        }),
       });
       navigate(`/workouts/${w.id}`);
     } catch (err) {
@@ -75,98 +215,203 @@ export default function WorkoutBuilder() {
     }
   };
 
+  const indicator = (
+    <div className="h-1 rounded-full bg-gradient-to-r from-neon-pink to-neon-amber shadow-glow my-1" />
+  );
+
   return (
     <Shell>
-      <h1 className="text-white text-3xl font-bold mb-8">Build a workout</h1>
+      <h1 className="text-white text-3xl font-bold mb-2">Build a workout</h1>
+      <p className="text-white/40 mb-8">Drag exercises from the library on the right into your session.</p>
 
-      {/* AI engine */}
-      <div className="card p-6 mb-8 border-neon-pink/20">
-        <h2 className="text-white font-semibold mb-3">
-          <span className="bg-gradient-to-r from-neon-pink to-neon-amber bg-clip-text text-transparent">AI Engine</span>
-          {' '}— describe the session
-        </h2>
-        <div className="flex gap-3">
-          <input
-            className="input flex-1"
-            placeholder='e.g. "High-volume leg day for an intermediate client focusing on quads"'
-            value={aiPrompt}
-            onChange={(e) => setAiPrompt(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && generate()}
-          />
-          <button className="btn-primary whitespace-nowrap" onClick={generate} disabled={aiBusy}>
-            {aiBusy ? 'Generating…' : 'Generate'}
-          </button>
-        </div>
-      </div>
-
-      <div className="grid md:grid-cols-2 gap-4 mb-8">
-        <Field label="Workout title">
-          <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Leg Day — Week 1" />
-        </Field>
-        <Field label="Assign to client (optional)">
-          <select className="input" value={assignTo} onChange={(e) => setAssignTo(e.target.value)}>
-            <option value="">Unassigned</option>
-            {clients.map((c) => <option key={c.id} value={c.id}>{c.name} (@{c.username})</option>)}
-          </select>
-        </Field>
-      </div>
-
-      <div className="space-y-6">
-        {exercises.map((ex, i) => (
-          <div key={i} className="card p-6">
-            <div className="flex gap-3 mb-4">
-              <span className="text-white/20 font-bold text-xl w-8 pt-2.5">{i + 1}</span>
+      <div className="grid lg:grid-cols-[1fr_360px] gap-8 items-start">
+        {/* ---------- Left: workout builder ---------- */}
+        <div>
+          {/* AI engine */}
+          <div className="card p-6 mb-6 border-neon-pink/20">
+            <h2 className="text-white font-semibold mb-3">
+              <span className="bg-gradient-to-r from-neon-pink to-neon-amber bg-clip-text text-transparent">AI Engine</span>
+              {' '}— describe the session
+            </h2>
+            <div className="flex gap-3">
               <input
-                className="input flex-1" placeholder="Exercise name"
-                value={ex.name} onChange={(e) => updateExercise(i, { name: e.target.value })}
+                className="input flex-1"
+                placeholder='e.g. "High-volume leg day for an intermediate client focusing on quads"'
+                value={aiPrompt}
+                onChange={(e) => setAiPrompt(e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && generate()}
               />
-              <select
-                className="input w-64"
-                value={ex.equipment_id || ''}
-                onChange={(e) => updateExercise(i, { equipment_id: e.target.value || null })}
-              >
-                <option value="">No equipment / bodyweight</option>
-                {equipment.filter((eq) => !eq.is_alternative).map((eq) => (
-                  <option key={eq.id} value={eq.id}>{eq.name}</option>
-                ))}
-              </select>
-              <button className="btn-ghost px-4" onClick={() => setExercises(exercises.filter((_, idx) => idx !== i))}>✕</button>
-            </div>
-            <div className="space-y-2 pl-11">
-              {ex.sets.map((s, j) => (
-                <div key={j} className="flex items-center gap-3 text-sm">
-                  <span className="text-white/30 w-12">Set {s.set_number}</span>
-                  <input
-                    className="input py-2 w-28" type="number" placeholder="Reps"
-                    value={s.target_reps ?? ''} onChange={(e) => updateSet(i, j, { target_reps: e.target.value ? Number(e.target.value) : null })}
-                  />
-                  <input
-                    className="input py-2 w-28" type="number" placeholder="Weight"
-                    value={s.target_weight ?? ''} onChange={(e) => updateSet(i, j, { target_weight: e.target.value ? Number(e.target.value) : null })}
-                  />
-                  <button className="text-white/20 hover:text-neon-pink transition-colors"
-                    onClick={() => updateExercise(i, { sets: ex.sets.filter((_, idx) => idx !== j).map((ss, idx) => ({ ...ss, set_number: idx + 1 })) })}>
-                    ✕
-                  </button>
-                </div>
-              ))}
-              <button className="text-white/40 hover:text-white text-sm transition-colors"
-                onClick={() => updateExercise(i, { sets: [...ex.sets, emptySet(ex.sets.length + 1)] })}>
-                + Add set
+              <button className="btn-primary whitespace-nowrap" onClick={generate} disabled={aiBusy}>
+                {aiBusy ? 'Generating…' : 'Generate'}
               </button>
             </div>
           </div>
-        ))}
-      </div>
 
-      <div className="flex items-center gap-4 mt-8">
-        <button className="btn-ghost" onClick={() => setExercises([...exercises, emptyExercise(exercises.length + 1)])}>
-          + Add exercise
-        </button>
-        <button className="btn-primary" onClick={save} disabled={saving || !title.trim()}>
-          {saving ? 'Saving…' : 'Save workout'}
-        </button>
-        {error && <span className="text-neon-pink text-sm">{error}</span>}
+          <div className="grid md:grid-cols-2 gap-4 mb-6">
+            <Field label="Workout title">
+              <input className="input" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Leg Day — Week 1" />
+            </Field>
+            <Field label="Assign to client (optional)">
+              <select className="input" value={assignTo} onChange={(e) => setAssignTo(e.target.value)}>
+                <option value="">Unassigned</option>
+                {clients.map((c) => <option key={c.id} value={c.id}>{c.name} (@{c.username})</option>)}
+              </select>
+            </Field>
+          </div>
+
+          {/* Drop zone */}
+          <div
+            className={`rounded-2xl transition-all duration-300 ${
+              dragging ? 'outline outline-2 outline-dashed outline-neon-pink/40 outline-offset-4' : ''
+            }`}
+            onDragOver={dragOverZone}
+            onDragLeave={leaveZone}
+            onDrop={drop}
+          >
+            {items.length === 0 ? (
+              <div className="card border-dashed border-white/15 p-14 text-center text-white/30">
+                Drag an exercise here to start building
+                <span className="lg:hidden"> — or tap + in the library below</span>.
+              </div>
+            ) : (
+              <div>
+                {items.map((it, i) => (
+                  <div key={it.uid} onDragOver={(e) => dragOverCard(e, i)}>
+                    {overIndex === i && indicator}
+                    <div className="card p-4 mb-3">
+                      <div className="flex items-start gap-3">
+                        <span
+                          className="text-white/25 hover:text-white cursor-grab active:cursor-grabbing text-xl leading-none pt-1 select-none"
+                          title="Drag to reorder"
+                          draggable
+                          onDragStart={(e) => startReorderDrag(e, it.uid)}
+                          onDragEnd={clearDrag}
+                        >
+                          ⠿
+                        </span>
+                        {it.thumb && (
+                          <img
+                            src={it.thumb}
+                            alt={it.name}
+                            className="w-14 h-14 rounded-xl object-cover bg-graphite shrink-0"
+                            draggable={false}
+                          />
+                        )}
+                        <div className="flex-1 min-w-0">
+                          <div className="text-white font-semibold capitalize truncate">{it.name}</div>
+                          {it.muscles.length > 0 && (
+                            <div className="text-white/30 text-xs mt-0.5 capitalize">{it.muscles.join(', ')}</div>
+                          )}
+                        </div>
+                        <button
+                          className="text-white/20 hover:text-neon-pink transition-colors"
+                          onClick={() => removeItem(it.uid)}
+                          title="Remove exercise"
+                        >
+                          ✕
+                        </button>
+                      </div>
+
+                      <div className="flex flex-wrap items-end gap-3 mt-4 pl-8">
+                        <MiniField label="Sets">
+                          <input
+                            className="input py-2 px-3 w-20" type="number" min="1"
+                            value={it.sets}
+                            onChange={(e) => updateItem(it.uid, { sets: e.target.value })}
+                          />
+                        </MiniField>
+                        <ModeToggle mode={it.mode} onChange={(mode) => updateItem(it.uid, { mode })} />
+                        {it.mode === 'reps' ? (
+                          <MiniField label="Reps">
+                            <input
+                              className="input py-2 px-3 w-24" type="number" min="1"
+                              value={it.reps}
+                              onChange={(e) => updateItem(it.uid, { reps: e.target.value })}
+                            />
+                          </MiniField>
+                        ) : (
+                          <MiniField label="Time (sec)">
+                            <input
+                              className="input py-2 px-3 w-24" type="number" min="1"
+                              value={it.timeSeconds}
+                              onChange={(e) => updateItem(it.uid, { timeSeconds: e.target.value })}
+                            />
+                          </MiniField>
+                        )}
+                        <MiniField label="Rest (sec)">
+                          <input
+                            className="input py-2 px-3 w-24" type="number" min="0" step="5"
+                            value={it.rest}
+                            onChange={(e) => updateItem(it.uid, { rest: e.target.value })}
+                          />
+                        </MiniField>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+                {overIndex === items.length && indicator}
+              </div>
+            )}
+          </div>
+
+          <div className="flex items-center gap-4 mt-6">
+            <button className="btn-primary" onClick={save} disabled={saving || !title.trim() || items.length === 0}>
+              {saving ? 'Saving…' : 'Save workout'}
+            </button>
+            {error && <span className="text-neon-pink text-sm">{error}</span>}
+          </div>
+        </div>
+
+        {/* ---------- Right: exercise chooser ---------- */}
+        <aside className="card p-5 lg:sticky lg:top-6">
+          <h2 className="text-white font-semibold mb-3">Exercise library</h2>
+          <input
+            className="input py-2.5 mb-3"
+            placeholder="Search name, muscle, equipment…"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+          <div className="text-white/25 text-xs mb-3">
+            {filtered.length} exercise{filtered.length !== 1 && 's'} · drag into your workout
+          </div>
+          <div className="space-y-2 max-h-[60vh] overflow-y-auto pr-1">
+            {filtered.length === 0 && (
+              <p className="text-white/30 text-sm py-6 text-center">No exercises match “{query}”.</p>
+            )}
+            {filtered.map((ex) => (
+              <div
+                key={ex.exerciseId}
+                className="card bg-graphite/60 p-3 flex items-center gap-3 cursor-grab active:cursor-grabbing hover:border-white/20"
+                draggable
+                onDragStart={(e) => startCatalogDrag(e, ex)}
+                onDragEnd={clearDrag}
+              >
+                {thumbOf(ex) && (
+                  <img
+                    src={thumbOf(ex)}
+                    alt={ex.name}
+                    className="w-12 h-12 rounded-lg object-cover bg-void shrink-0"
+                    draggable={false}
+                    loading="lazy"
+                  />
+                )}
+                <div className="flex-1 min-w-0">
+                  <div className="text-white text-sm font-medium capitalize truncate">{ex.name}</div>
+                  <div className="text-white/30 text-xs capitalize truncate">
+                    {[...(ex.targetMuscles || []), ...(ex.equipments || [])].join(' · ')}
+                  </div>
+                </div>
+                <button
+                  className="text-white/30 hover:text-neon-amber transition-colors text-xl leading-none px-1"
+                  title="Add to workout"
+                  onClick={() => setItems((prev) => [...prev, itemFromCatalog(ex)])}
+                >
+                  +
+                </button>
+              </div>
+            ))}
+          </div>
+        </aside>
       </div>
     </Shell>
   );

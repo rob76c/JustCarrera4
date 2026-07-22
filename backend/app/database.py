@@ -21,3 +21,18 @@ def init_postgis():
     with engine.connect() as conn:
         conn.execute(text("CREATE EXTENSION IF NOT EXISTS postgis"))
         conn.commit()
+
+
+def apply_schema_upgrades():
+    """create_all only creates missing tables — patch new columns onto
+    tables that may already exist from an earlier scaffold."""
+    statements = [
+        "ALTER TABLE exercises ADD COLUMN IF NOT EXISTS catalog_exercise_id VARCHAR",
+        "ALTER TABLE exercises ADD COLUMN IF NOT EXISTS mode VARCHAR NOT NULL DEFAULT 'reps'",
+        "ALTER TABLE exercises ADD COLUMN IF NOT EXISTS target_time_seconds INTEGER",
+        "ALTER TABLE exercises ADD COLUMN IF NOT EXISTS rest_seconds INTEGER",
+    ]
+    with engine.connect() as conn:
+        for stmt in statements:
+            conn.execute(text(stmt))
+        conn.commit()

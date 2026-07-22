@@ -7,6 +7,7 @@ import Signup from './pages/Signup';
 import Onboarding from './pages/Onboarding';
 import ClientDashboard from './pages/ClientDashboard';
 import TrainerDashboard from './pages/TrainerDashboard';
+import TrainerWorkouts from './pages/TrainerWorkouts';
 import WorkoutBuilder from './pages/WorkoutBuilder';
 import WorkoutDetail from './pages/WorkoutDetail';
 import LiveMap from './pages/LiveMap';
@@ -36,6 +37,7 @@ export default function App() {
           <Route path="/signup" element={<Signup />} />
           <Route path="/onboarding" element={<Onboarding />} />
           <Route path="/dashboard" element={<Protected><Dashboard /></Protected>} />
+          <Route path="/workouts" element={<Protected><TrainerWorkouts /></Protected>} />
           <Route path="/workouts/new" element={<Protected><WorkoutBuilder /></Protected>} />
           <Route path="/workouts/:id" element={<Protected><WorkoutDetail /></Protected>} />
           <Route path="/live" element={<Protected><LiveMap /></Protected>} />

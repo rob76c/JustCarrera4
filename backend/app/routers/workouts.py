@@ -1,4 +1,5 @@
 import uuid
+from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
@@ -22,6 +23,10 @@ class ExerciseIn(BaseModel):
     sequence_order: int
     name: str
     equipment_id: str | None = None
+    catalog_exercise_id: str | None = None
+    mode: Literal["reps", "time"] = "reps"
+    target_time_seconds: int | None = None
+    rest_seconds: int | None = None
     sets: list[SetIn] = Field(default_factory=list)
 
 
@@ -49,6 +54,10 @@ def _serialize(w: Workout) -> dict:
                 "sequence_order": e.sequence_order,
                 "name": e.name,
                 "equipment_id": str(e.equipment_id) if e.equipment_id else None,
+                "catalog_exercise_id": e.catalog_exercise_id,
+                "mode": e.mode or "reps",
+                "target_time_seconds": e.target_time_seconds,
+                "rest_seconds": e.rest_seconds,
                 "sets": [
                     {
                         "id": str(s.id),
@@ -106,6 +115,10 @@ def create_workout(body: WorkoutIn, user: User = Depends(require_trainer), db: S
             sequence_order=ex.sequence_order,
             name=ex.name,
             equipment_id=uuid.UUID(ex.equipment_id) if ex.equipment_id else None,
+            catalog_exercise_id=ex.catalog_exercise_id,
+            mode=ex.mode,
+            target_time_seconds=ex.target_time_seconds,
+            rest_seconds=ex.rest_seconds,
         )
         db.add(e)
         db.flush()

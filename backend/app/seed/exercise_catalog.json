@@ -1,0 +1,1096 @@
+[
+  {
+    "exerciseId": "edb_2Gp7xOe",
+    "name": "hack calf raise",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/Drt02SE.png",
+      "480p": "https://assets.exercisedb.dev/media/YFXBVUQ.png",
+      "720p": "https://assets.exercisedb.dev/media/BWW5UBq.png",
+      "1080p": "https://assets.exercisedb.dev/media/0vxigPW.png"
+    },
+    "bodyParts": ["lower legs"],
+    "targetMuscles": ["calves"],
+    "secondaryMuscles": ["hamstrings", "glutes"],
+    "equipments": ["sled machine"],
+    "difficulty": "beginner",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/rNJHrH4.gif",
+      "480p": "https://assets.exercisedb.dev/media/DtdXziR.gif",
+      "720p": "https://assets.exercisedb.dev/media/EMisIPo.gif",
+      "1080p": "https://assets.exercisedb.dev/media/up8x9ap.gif"
+    },
+    "overview": "The hack calf raise is a lower leg exercise performed on a sled machine, primarily targeting the calves. It involves raising and lowering the heels while standing on the platform, focusing on calf muscle contraction.",
+    "instructions": [
+      "Step:1 Adjust the sled machine to a comfortable weight.",
+      "Step:2 Stand on the sled machine with your toes on the platform and your heels hanging off.",
+      "Step:3 Hold onto the handles for stability.",
+      "Step:4 Raise your heels as high as possible by pushing through the balls of your feet.",
+      "Step:5 Pause for a moment at the top, then slowly lower your heels back down to the starting position.",
+      "Step:6 Repeat for the desired number of repetitions."
+    ],
+    "relatedExerciseIds": ["edb_nsbv2ms", "edb_mfEK70u", "edb_pi5KBJ7", "edb_6rIdaj6"]
+  },
+  {
+    "exerciseId": "edb_2lEsmpB",
+    "name": "sled 45° leg press (side pov)",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/eWS9x3H.png",
+      "480p": "https://assets.exercisedb.dev/media/8dERwxg.png",
+      "720p": "https://assets.exercisedb.dev/media/q4p3M7t.png",
+      "1080p": "https://assets.exercisedb.dev/media/iKqegXy.png"
+    },
+    "bodyParts": ["upper legs"],
+    "targetMuscles": ["glutes"],
+    "secondaryMuscles": ["quadriceps", "hamstrings", "calves"],
+    "equipments": ["sled machine"],
+    "difficulty": "beginner",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/P2naXHb.gif",
+      "480p": "https://assets.exercisedb.dev/media/5JyGjx2.gif",
+      "720p": "https://assets.exercisedb.dev/media/UiGW2jP.gif",
+      "1080p": "https://assets.exercisedb.dev/media/Z6fBgPk.gif"
+    },
+    "overview": "The sled 45° leg press (side pov) is a compound lower body exercise performed on a sled machine. It primarily targets the glutes and also works the quadriceps, hamstrings, and calves. The movement involves pressing a weighted footplate away from the body by extending the legs, then returning to the starting position by bending the knees.",
+    "instructions": [
+      "Step:1 Adjust the seat of the sled machine so that your knees are at a 90-degree angle when your feet are on the footplate.",
+      "Step:2 Sit on the sled machine with your back flat against the backrest and your feet shoulder-width apart on the footplate.",
+      "Step:3 Grip the handles on the sides of the seat for stability.",
+      "Step:4 Push against the footplate to extend your legs, straightening them completely.",
+      "Step:5 Pause for a moment at the top, then slowly bend your knees to lower the footplate back to the starting position.",
+      "Step:6 Repeat for the desired number of repetitions."
+    ],
+    "relatedExerciseIds": [
+      "edb_W0SqdiD",
+      "edb_CXxWjU3",
+      "edb_CXSBjp8",
+      "edb_SLdDdXy",
+      "edb_MyliCg6",
+      "edb_dzVzAdF"
+    ]
+  },
+  {
+    "exerciseId": "edb_jgFhOV6",
+    "name": "dumbbell front raise",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/sAefl3q.png",
+      "480p": "https://assets.exercisedb.dev/media/Ib7OKH3.png",
+      "720p": "https://assets.exercisedb.dev/media/2A1hwvA.png",
+      "1080p": "https://assets.exercisedb.dev/media/Z14Pf8X.png"
+    },
+    "bodyParts": ["shoulders"],
+    "targetMuscles": ["delts"],
+    "secondaryMuscles": ["biceps", "trapezius"],
+    "equipments": ["dumbbell"],
+    "difficulty": "beginner",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/XCHKeeT.gif",
+      "480p": "https://assets.exercisedb.dev/media/UWhV0oh.gif",
+      "720p": "https://assets.exercisedb.dev/media/lWKnXJF.gif",
+      "1080p": "https://assets.exercisedb.dev/media/RVka1iX.gif"
+    },
+    "overview": "The dumbbell front raise is a shoulder exercise that targets the deltoid muscles, particularly the anterior (front) portion. It also engages the biceps and trapezius as secondary muscles. The movement involves lifting dumbbells in front of the body to shoulder height, focusing on controlled motion and proper form.",
+    "instructions": [
+      "Step:1 Stand with your feet shoulder-width apart, holding a dumbbell in each hand with your palms facing your thighs.",
+      "Step:2 Keeping your arms straight, exhale and lift the dumbbells in front of you until they are at shoulder level.",
+      "Step:3 Pause for a moment at the top, then inhale and slowly lower the dumbbells back down to the starting position.",
+      "Step:4 Repeat for the desired number of repetitions."
+    ],
+    "relatedExerciseIds": ["edb_AywpmAA", "edb_FSzUnXx", "edb_A9jZtHx", "edb_EypaD7l"]
+  },
+  {
+    "exerciseId": "edb_kdAAG9B",
+    "name": "dumbbell over bench reverse wrist curl",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/y08TAQO.png",
+      "480p": "https://assets.exercisedb.dev/media/Bf95xWc.png",
+      "720p": "https://assets.exercisedb.dev/media/MAYmxpR.png",
+      "1080p": "https://assets.exercisedb.dev/media/TGs7Qtc.png"
+    },
+    "bodyParts": ["lower arms"],
+    "targetMuscles": ["forearms"],
+    "secondaryMuscles": ["biceps", "brachialis"],
+    "equipments": ["dumbbell"],
+    "difficulty": "beginner",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/T7AqaSZ.gif",
+      "480p": "https://assets.exercisedb.dev/media/hGNxd6g.gif",
+      "720p": "https://assets.exercisedb.dev/media/sPsQGdH.gif",
+      "1080p": "https://assets.exercisedb.dev/media/oJydtdn.gif"
+    },
+    "overview": "The dumbbell over bench reverse wrist curl is an isolation exercise targeting the forearms, specifically the wrist extensors. It is performed seated with the forearms resting on a bench and the wrists hanging off the edge, curling the dumbbells upward with the backs of the hands facing up.",
+    "instructions": [
+      "Step:1 Sit on a bench with your feet flat on the ground and hold a dumbbell in each hand, palms facing down.",
+      "Step:2 Rest your forearms on the bench, allowing your wrists to hang off the edge.",
+      "Step:3 Slowly curl your wrists upward, bringing the dumbbells towards your body.",
+      "Step:4 Pause for a moment at the top, then slowly lower the dumbbells back down to the starting position.",
+      "Step:5 Repeat for the desired number of repetitions."
+    ],
+    "relatedExerciseIds": [
+      "edb_1wUjnDW",
+      "edb_yqtKYW0",
+      "edb_tBUX685",
+      "edb_gP3Zu9W",
+      "edb_3DsaknU",
+      "edb_GrQbKuh"
+    ]
+  },
+  {
+    "exerciseId": "edb_RBqXK5O",
+    "name": "barbell incline bench press",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/KOrKLbc.png",
+      "480p": "https://assets.exercisedb.dev/media/M0eP55z.png",
+      "720p": "https://assets.exercisedb.dev/media/W2IKFUl.png",
+      "1080p": "https://assets.exercisedb.dev/media/fQlNNac.png"
+    },
+    "bodyParts": ["chest"],
+    "targetMuscles": ["pectorals"],
+    "secondaryMuscles": ["shoulders", "triceps"],
+    "equipments": ["barbell"],
+    "difficulty": "intermediate",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/Mmiz2qI.gif",
+      "480p": "https://assets.exercisedb.dev/media/XmCagbq.gif",
+      "720p": "https://assets.exercisedb.dev/media/M86vXjw.gif",
+      "1080p": "https://assets.exercisedb.dev/media/fyj79Z6.gif"
+    },
+    "overview": "The barbell incline bench press is a compound upper-body exercise that targets the upper portion of the pectoral muscles, with secondary emphasis on the shoulders and triceps. It is performed on an incline bench using a barbell, making it a staple in strength training routines for developing chest size and strength.",
+    "instructions": [
+      "Step:1 Set up an incline bench at a 45-degree angle.",
+      "Step:2 Lie down on the bench with your feet flat on the ground.",
+      "Step:3 Grasp the barbell with an overhand grip, slightly wider than shoulder-width apart.",
+      "Step:4 Unrack the barbell and lower it slowly towards your chest, keeping your elbows at a 45-degree angle.",
+      "Step:5 Pause for a moment at the bottom, then push the barbell back up to the starting position.",
+      "Step:6 Repeat for the desired number of repetitions."
+    ],
+    "relatedExerciseIds": [
+      "edb_mbpKFKd",
+      "edb_SIiTlYd",
+      "edb_WQUuNhp",
+      "edb_6XV2OMq",
+      "edb_WOLlJJu",
+      "edb_3voDEHQ"
+    ]
+  },
+  {
+    "exerciseId": "edb_sIVQNW1",
+    "name": "cable squatting curl",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/5VCY12t.png",
+      "480p": "https://assets.exercisedb.dev/media/E46lUT0.png",
+      "720p": "https://assets.exercisedb.dev/media/bq3meyC.png",
+      "1080p": "https://assets.exercisedb.dev/media/FuVDg4p.png"
+    },
+    "bodyParts": ["upper arms"],
+    "targetMuscles": ["biceps"],
+    "secondaryMuscles": ["forearms"],
+    "equipments": ["cable"],
+    "difficulty": "intermediate",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/yRMneWX.gif",
+      "480p": "https://assets.exercisedb.dev/media/0w7ZQAY.gif",
+      "720p": "https://assets.exercisedb.dev/media/K14MnOk.gif",
+      "1080p": "https://assets.exercisedb.dev/media/MLPRZUS.gif"
+    },
+    "overview": "The cable squatting curl is a compound exercise that combines a squat with a biceps curl using a cable machine, targeting the biceps and forearms while also engaging the lower body and core for stability.",
+    "instructions": [
+      "Step:1 Attach a cable handle to the lowest setting on a cable machine.",
+      "Step:2 Stand facing the machine with your feet shoulder-width apart.",
+      "Step:3 Hold the cable handle with an underhand grip, palms facing up, and arms fully extended.",
+      "Step:4 Lower your body into a squat position, keeping your back straight and knees behind your toes.",
+      "Step:5 As you squat down, curl the cable handle towards your shoulders, keeping your elbows close to your sides.",
+      "Step:6 Pause for a moment at the top of the curl, squeezing your biceps.",
+      "Step:7 Slowly lower the cable handle back to the starting position, fully extending your arms.",
+      "Step:8 Repeat for the desired number of repetitions."
+    ],
+    "relatedExerciseIds": [
+      "edb_ikiKTuR",
+      "edb_bzTpB4v",
+      "edb_ZsAFJEg",
+      "edb_AzvpLw5",
+      "edb_MeDhBeQ",
+      "edb_Rc0M1b6"
+    ]
+  },
+  {
+    "exerciseId": "edb_IrvyP4N",
+    "name": "dumbbell one arm hammer preacher curl",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/ST02vfl.png",
+      "480p": "https://assets.exercisedb.dev/media/o7BpCgu.png",
+      "720p": "https://assets.exercisedb.dev/media/TMV7ehT.png",
+      "1080p": "https://assets.exercisedb.dev/media/H8froM5.png"
+    },
+    "bodyParts": ["upper arms"],
+    "targetMuscles": ["biceps"],
+    "secondaryMuscles": ["forearms"],
+    "equipments": ["dumbbell"],
+    "difficulty": "intermediate",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/61m4WwS.gif",
+      "480p": "https://assets.exercisedb.dev/media/X0kDwNc.gif",
+      "720p": "https://assets.exercisedb.dev/media/Zk0bpfF.gif",
+      "1080p": "https://assets.exercisedb.dev/media/3lyDz43.gif"
+    },
+    "overview": "The dumbbell one arm hammer preacher curl is an isolation exercise targeting the biceps and forearms, performed on a preacher bench to minimize cheating and maximize muscle engagement.",
+    "instructions": [
+      "Step:1 Sit on a preacher bench with a dumbbell in one hand and your upper arm resting on the pad.",
+      "Step:2 Hold the dumbbell with a neutral grip (palms facing your body).",
+      "Step:3 Keeping your upper arm stationary, exhale and curl the dumbbell up towards your shoulder.",
+      "Step:4 Pause for a moment at the top, squeezing your biceps.",
+      "Step:5 Inhale and slowly lower the dumbbell back to the starting position.",
+      "Step:6 Repeat for the desired number of repetitions, then switch arms."
+    ],
+    "relatedExerciseIds": [
+      "edb_BtoQaaU",
+      "edb_5Y6MWWc",
+      "edb_xD05pyD",
+      "edb_RBPtlAz",
+      "edb_eFUP0eg"
+    ]
+  },
+  {
+    "exerciseId": "edb_0LC083m",
+    "name": "barbell standing close grip curl",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/d5xI91c.png",
+      "480p": "https://assets.exercisedb.dev/media/WN79OkY.png",
+      "720p": "https://assets.exercisedb.dev/media/ylzKIj1.png",
+      "1080p": "https://assets.exercisedb.dev/media/PX9Oz6P.png"
+    },
+    "bodyParts": ["upper arms"],
+    "targetMuscles": ["biceps"],
+    "secondaryMuscles": ["forearms"],
+    "equipments": ["barbell"],
+    "difficulty": "beginner",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/VFbvEbq.gif",
+      "480p": "https://assets.exercisedb.dev/media/QrVSQ01.gif",
+      "720p": "https://assets.exercisedb.dev/media/Yt9Fr2L.gif",
+      "1080p": "https://assets.exercisedb.dev/media/13u4Vh5.gif"
+    },
+    "overview": "The barbell standing close grip curl is a strength exercise that targets the biceps and also works the forearms. It involves curling a barbell with a close grip, emphasizing the inner part of the biceps.",
+    "instructions": [
+      "Step:1 Stand up straight with your feet shoulder-width apart and hold a barbell with an underhand grip, hands close together.",
+      "Step:2 Keep your elbows close to your torso and your upper arms stationary throughout the movement.",
+      "Step:3 Exhale as you curl the weights while contracting your biceps. Continue to raise the bar until your biceps are fully contracted and the bar is at shoulder level.",
+      "Step:4 Hold the contracted position for a brief pause as you squeeze your biceps.",
+      "Step:5 Inhale as you slowly begin to bring the barbell back to the starting position.",
+      "Step:6 Repeat for the desired number of repetitions."
+    ],
+    "relatedExerciseIds": [
+      "edb_H1mF3Hs",
+      "edb_pZGnF7P",
+      "edb_lpO0qVw",
+      "edb_IgwTjkv",
+      "edb_whLjlMq",
+      "edb_CYiReOV"
+    ]
+  },
+  {
+    "exerciseId": "edb_VrPMOMF",
+    "name": "kettlebell pistol squat",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/Gbp7kOl.png",
+      "480p": "https://assets.exercisedb.dev/media/IUOHzjZ.png",
+      "720p": "https://assets.exercisedb.dev/media/TCAnugx.png",
+      "1080p": "https://assets.exercisedb.dev/media/WbgchT5.png"
+    },
+    "bodyParts": ["upper legs"],
+    "targetMuscles": ["glutes"],
+    "secondaryMuscles": ["quadriceps", "hamstrings", "calves"],
+    "equipments": ["kettlebell"],
+    "difficulty": "advanced",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/EQ1I3XU.gif",
+      "480p": "https://assets.exercisedb.dev/media/t6dZQZz.gif",
+      "720p": "https://assets.exercisedb.dev/media/BJSAvk8.gif",
+      "1080p": "https://assets.exercisedb.dev/media/cT4296I.gif"
+    },
+    "overview": "The kettlebell pistol squat is a challenging single-leg squat variation that targets the glutes, quadriceps, hamstrings, and calves. It requires significant strength, balance, and mobility, as well as experience with both pistol squats and kettlebell handling.",
+    "instructions": [
+      "Step:1 Stand with your feet shoulder-width apart, holding a kettlebell in front of your chest with both hands.",
+      "Step:2 Lift your left foot off the ground and extend it forward, keeping it parallel to the ground.",
+      "Step:3 Slowly lower your body down into a squat position, keeping your right foot flat on the ground and your left leg extended.",
+      "Step:4 Pause for a moment at the bottom of the squat, then push through your right heel to return to the starting position.",
+      "Step:5 Repeat for the desired number of repetitions, then switch legs."
+    ],
+    "relatedExerciseIds": [
+      "edb_VMbaxOl",
+      "edb_L012Bh2",
+      "edb_q8qOLmS",
+      "edb_CBuXqq3",
+      "edb_dDJG2jG",
+      "edb_wS7FbRb"
+    ]
+  },
+  {
+    "exerciseId": "edb_d6QLeDR",
+    "name": "impossible dips",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/rvaYZSB.png",
+      "480p": "https://assets.exercisedb.dev/media/0HKu5YN.png",
+      "720p": "https://assets.exercisedb.dev/media/zklHTiC.png",
+      "1080p": "https://assets.exercisedb.dev/media/fqZE7Hy.png"
+    },
+    "bodyParts": ["upper arms"],
+    "targetMuscles": ["triceps"],
+    "secondaryMuscles": ["chest", "shoulders"],
+    "equipments": ["body weight"],
+    "difficulty": "advanced",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/YVmWjeX.gif",
+      "480p": "https://assets.exercisedb.dev/media/5HGkN7N.gif",
+      "720p": "https://assets.exercisedb.dev/media/JzdR93n.gif",
+      "1080p": "https://assets.exercisedb.dev/media/jNBAHOo.gif"
+    },
+    "overview": "Impossible dips are a challenging bodyweight exercise performed between two parallel bars, focusing on the triceps while also engaging the chest and shoulders. The movement requires significant upper body strength and control, as well as experience with dip variations.",
+    "instructions": [
+      "Step:1 Position yourself between two parallel bars with your arms fully extended and your body suspended in the air.",
+      "Step:2 Bend your knees and cross your ankles.",
+      "Step:3 Lower your body by bending your elbows until your upper arms are parallel to the ground.",
+      "Step:4 Pause for a moment, then push yourself back up to the starting position by straightening your arms.",
+      "Step:5 Repeat for the desired number of repetitions."
+    ],
+    "relatedExerciseIds": [
+      "edb_MICae4h",
+      "edb_ZIdxkNi",
+      "edb_lv43nvy",
+      "edb_rdkDYgk",
+      "edb_oWutfjY"
+    ]
+  },
+  {
+    "exerciseId": "edb_ZIDuamb",
+    "name": "barbell seated overhead triceps extension",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/V4fczzz.png",
+      "480p": "https://assets.exercisedb.dev/media/AARloPg.png",
+      "720p": "https://assets.exercisedb.dev/media/zfTeoXE.png",
+      "1080p": "https://assets.exercisedb.dev/media/I5bZm70.png"
+    },
+    "bodyParts": ["upper arms"],
+    "targetMuscles": ["triceps"],
+    "secondaryMuscles": ["shoulders"],
+    "equipments": ["barbell"],
+    "difficulty": "intermediate",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/DYxSkBe.gif",
+      "480p": "https://assets.exercisedb.dev/media/74C84kJ.gif",
+      "720p": "https://assets.exercisedb.dev/media/bEr6pN6.gif",
+      "1080p": "https://assets.exercisedb.dev/media/8VpwhRp.gif"
+    },
+    "overview": "The barbell seated overhead triceps extension is an exercise that targets the triceps by extending the arms overhead while seated, using a barbell for resistance. It also engages the shoulders as secondary muscles.",
+    "instructions": [
+      "Step:1 Sit on a bench with your back straight and feet flat on the ground.",
+      "Step:2 Hold a barbell with an overhand grip, hands shoulder-width apart, and raise it overhead.",
+      "Step:3 Lower the barbell behind your head by bending your elbows, keeping your upper arms close to your head.",
+      "Step:4 Pause for a moment, then extend your arms to raise the barbell back to the starting position.",
+      "Step:5 Repeat for the desired number of repetitions."
+    ],
+    "relatedExerciseIds": [
+      "edb_tVwvoYn",
+      "edb_ViExlYg",
+      "edb_WCnsrr4",
+      "edb_jRgMefC",
+      "edb_IOkV36F"
+    ]
+  },
+  {
+    "exerciseId": "edb_9pqFgF4",
+    "name": "smith incline bench press",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/3Qi2OYt.png",
+      "480p": "https://assets.exercisedb.dev/media/yzvwAZc.png",
+      "720p": "https://assets.exercisedb.dev/media/CibjyJZ.png",
+      "1080p": "https://assets.exercisedb.dev/media/3pnRKhi.png"
+    },
+    "bodyParts": ["chest"],
+    "targetMuscles": ["pectorals"],
+    "secondaryMuscles": ["shoulders", "triceps"],
+    "equipments": ["smith machine"],
+    "difficulty": "beginner",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/lNZk6DR.gif",
+      "480p": "https://assets.exercisedb.dev/media/qD6A9hx.gif",
+      "720p": "https://assets.exercisedb.dev/media/zkWAgOJ.gif",
+      "1080p": "https://assets.exercisedb.dev/media/g8quWKR.gif"
+    },
+    "overview": "The smith incline bench press is a chest exercise performed on a smith machine with the bench set at a 30-45 degree incline. It primarily targets the upper pectorals, with secondary emphasis on the shoulders and triceps. The smith machine provides stability, making it accessible for those with less experience, but still requires proper form and control.",
+    "instructions": [
+      "Step:1 Adjust the bench to a 30-45 degree incline.",
+      "Step:2 Sit on the bench with your back flat against the pad and feet firmly on the ground.",
+      "Step:3 Grasp the barbell with an overhand grip slightly wider than shoulder-width apart.",
+      "Step:4 Unrack the barbell and lower it slowly towards your upper chest, keeping your elbows slightly tucked in.",
+      "Step:5 Pause for a moment at the bottom, then push the barbell back up to the starting position, fully extending your arms.",
+      "Step:6 Repeat for the desired number of repetitions."
+    ],
+    "relatedExerciseIds": [
+      "edb_3voDEHQ",
+      "edb_DJ4tUba",
+      "edb_QTY3cvb",
+      "edb_lPrIIcz",
+      "edb_EMzvWda"
+    ]
+  },
+  {
+    "exerciseId": "edb_A2QQlqB",
+    "name": "weighted side bend (on stability ball)",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/aVYG0S0.png",
+      "480p": "https://assets.exercisedb.dev/media/xuOQ8H4.png",
+      "720p": "https://assets.exercisedb.dev/media/xLBSRIG.png",
+      "1080p": "https://assets.exercisedb.dev/media/OrluYpL.png"
+    },
+    "bodyParts": ["waist"],
+    "targetMuscles": ["abs"],
+    "secondaryMuscles": ["obliques", "lower back"],
+    "equipments": ["weighted"],
+    "difficulty": "intermediate",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/iUdWchW.gif",
+      "480p": "https://assets.exercisedb.dev/media/pFtk9PN.gif",
+      "720p": "https://assets.exercisedb.dev/media/v0IlZLo.gif",
+      "1080p": "https://assets.exercisedb.dev/media/L5Ur7hY.gif"
+    },
+    "overview": "The weighted side bend on a stability ball targets the abdominal muscles, particularly the obliques, and also engages the lower back. The use of a stability ball increases the balance and core activation required, while the added weight increases resistance for strength gains.",
+    "instructions": [
+      "Step:1 Sit on a stability ball with your feet shoulder-width apart and flat on the ground.",
+      "Step:2 Hold a weight in one hand and place your other hand on your hip.",
+      "Step:3 Engage your core and slowly bend sideways towards the weighted side, keeping your back straight.",
+      "Step:4 Pause for a moment at the bottom, then slowly return to the starting position.",
+      "Step:5 Repeat for the desired number of repetitions, then switch sides."
+    ],
+    "relatedExerciseIds": [
+      "edb_kjqqZ3c",
+      "edb_rU5VoAV",
+      "edb_4gLnFi6",
+      "edb_jI9RwTF",
+      "edb_xNzpKc6"
+    ]
+  },
+  {
+    "exerciseId": "edb_8YRDJ8S",
+    "name": "dumbbell one arm upright row",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/q2jkKHZ.png",
+      "480p": "https://assets.exercisedb.dev/media/UriBs63.png",
+      "720p": "https://assets.exercisedb.dev/media/ClPpmyC.png",
+      "1080p": "https://assets.exercisedb.dev/media/ADAwSqA.png"
+    },
+    "bodyParts": ["shoulders"],
+    "targetMuscles": ["delts"],
+    "secondaryMuscles": ["traps", "biceps"],
+    "equipments": ["dumbbell"],
+    "difficulty": "beginner",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/53v0e5o.gif",
+      "480p": "https://assets.exercisedb.dev/media/wcc5A8i.gif",
+      "720p": "https://assets.exercisedb.dev/media/2ffkFvE.gif",
+      "1080p": "https://assets.exercisedb.dev/media/4CV8jFe.gif"
+    },
+    "overview": "The dumbbell one arm upright row is a unilateral shoulder exercise that targets the deltoids, with secondary emphasis on the traps and biceps. It involves lifting a dumbbell with one arm in an upright rowing motion.",
+    "instructions": [
+      "Step:1 Stand with your feet shoulder-width apart, holding a dumbbell in one hand with an overhand grip.",
+      "Step:2 Let the dumbbell hang at arm's length in front of your thighs, with your palm facing your body.",
+      "Step:3 Keeping your back straight and your core engaged, exhale and lift the dumbbell straight up towards your chin, leading with your elbow.",
+      "Step:4 Pause for a moment at the top, then inhale and slowly lower the dumbbell back down to the starting position.",
+      "Step:5 Repeat for the desired number of repetitions, then switch to the other arm."
+    ],
+    "relatedExerciseIds": [
+      "edb_0mGOH7t",
+      "edb_f5MVXq5",
+      "edb_2psjLcC",
+      "edb_qL8tSA5",
+      "edb_dPCHRs2",
+      "edb_kTdaTmQ"
+    ]
+  },
+  {
+    "exerciseId": "edb_Dp3dtfL",
+    "name": "barbell standing rocking leg calf raise",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/3AOpiux.png",
+      "480p": "https://assets.exercisedb.dev/media/Bvv1IAU.png",
+      "720p": "https://assets.exercisedb.dev/media/nRCfUhc.png",
+      "1080p": "https://assets.exercisedb.dev/media/6j6HEgD.png"
+    },
+    "bodyParts": ["lower legs"],
+    "targetMuscles": ["calves"],
+    "secondaryMuscles": ["hamstrings", "quadriceps"],
+    "equipments": ["barbell"],
+    "difficulty": "intermediate",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/0tWAHMC.gif",
+      "480p": "https://assets.exercisedb.dev/media/YYXWHXA.gif",
+      "720p": "https://assets.exercisedb.dev/media/cYAmcw0.gif",
+      "1080p": "https://assets.exercisedb.dev/media/S9kF4jY.gif"
+    },
+    "overview": "The barbell standing rocking leg calf raise targets the calves and involves raising your heels while balancing a barbell across your upper back. This exercise also engages the hamstrings and quadriceps as secondary muscles.",
+    "instructions": [
+      "Step:1 Stand with your feet shoulder-width apart and hold a barbell across your upper back.",
+      "Step:2 Raise your heels off the ground as high as possible, balancing on the balls of your feet.",
+      "Step:3 Slowly lower your heels back down to the starting position.",
+      "Step:4 Repeat for the desired number of repetitions."
+    ],
+    "relatedExerciseIds": [
+      "edb_B3DscaD",
+      "edb_VZoTQwJ",
+      "edb_i7FfrsT",
+      "edb_tpHemIu",
+      "edb_hE1rMwS",
+      "edb_QD2miu4"
+    ]
+  },
+  {
+    "exerciseId": "edb_Cq5bgjU",
+    "name": "barbell wrist curl",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/yWtnSL5.png",
+      "480p": "https://assets.exercisedb.dev/media/yHRFCvu.png",
+      "720p": "https://assets.exercisedb.dev/media/emsvYgN.png",
+      "1080p": "https://assets.exercisedb.dev/media/W9uFE6h.png"
+    },
+    "bodyParts": ["lower arms"],
+    "targetMuscles": ["forearms"],
+    "secondaryMuscles": ["biceps", "brachialis"],
+    "equipments": ["barbell"],
+    "difficulty": "beginner",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/klXBiZz.gif",
+      "480p": "https://assets.exercisedb.dev/media/6k2yhr6.gif",
+      "720p": "https://assets.exercisedb.dev/media/UbgBnss.gif",
+      "1080p": "https://assets.exercisedb.dev/media/FO5ctYA.gif"
+    },
+    "overview": "The barbell wrist curl is an isolation exercise targeting the forearm muscles, particularly the wrist flexors. It is performed seated, with the forearms resting on the thighs and the wrists curling a barbell upward.",
+    "instructions": [
+      "Step:1 Sit on a bench with your feet flat on the ground and your forearms resting on your thighs, holding a barbell with an underhand grip.",
+      "Step:2 Allow the barbell to roll down to your fingertips, keeping your wrists straight.",
+      "Step:3 Slowly curl the barbell up towards your forearms by flexing your wrists.",
+      "Step:4 Pause for a moment at the top, then slowly lower the barbell back down to the starting position.",
+      "Step:5 Repeat for the desired number of repetitions."
+    ],
+    "relatedExerciseIds": [
+      "edb_3DsaknU",
+      "edb_GrQbKuh",
+      "edb_kU68sfm",
+      "edb_1wUjnDW",
+      "edb_Ej6c97d"
+    ]
+  },
+  {
+    "exerciseId": "edb_V0y4TdH",
+    "name": "dumbbell lying single extension",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/yaHfjhr.png",
+      "480p": "https://assets.exercisedb.dev/media/DKrr65h.png",
+      "720p": "https://assets.exercisedb.dev/media/NWcZzbo.png",
+      "1080p": "https://assets.exercisedb.dev/media/Fcvsmgw.png"
+    },
+    "bodyParts": ["upper arms"],
+    "targetMuscles": ["triceps"],
+    "secondaryMuscles": ["shoulders"],
+    "equipments": ["dumbbell"],
+    "difficulty": "beginner",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/3rj6NvZ.gif",
+      "480p": "https://assets.exercisedb.dev/media/xrKtKnY.gif",
+      "720p": "https://assets.exercisedb.dev/media/z6IkjoH.gif",
+      "1080p": "https://assets.exercisedb.dev/media/ckoy2tm.gif"
+    },
+    "overview": "The dumbbell lying single extension is an isolation exercise targeting the triceps. It is performed lying on a bench, extending one arm at a time with a dumbbell, focusing on controlled movement and triceps engagement.",
+    "instructions": [
+      "Step:1 Lie flat on a bench with a dumbbell in one hand and your arm fully extended above your chest.",
+      "Step:2 Lower the dumbbell in a controlled manner towards your forehead, keeping your upper arm stationary.",
+      "Step:3 Pause briefly at the bottom of the movement, then extend your arm back to the starting position.",
+      "Step:4 Repeat for the desired number of repetitions, then switch arms."
+    ],
+    "relatedExerciseIds": [
+      "edb_up5HTrv",
+      "edb_3NSyAJD",
+      "edb_pHtETwE",
+      "edb_gXfs8EG",
+      "edb_m3CVAP5"
+    ]
+  },
+  {
+    "exerciseId": "edb_6gXmDYs",
+    "name": "dumbbell reverse spider curl",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/WIXfRBA.png",
+      "480p": "https://assets.exercisedb.dev/media/LYgynER.png",
+      "720p": "https://assets.exercisedb.dev/media/9ak9mSf.png",
+      "1080p": "https://assets.exercisedb.dev/media/1RqBB57.png"
+    },
+    "bodyParts": ["upper arms"],
+    "targetMuscles": ["biceps"],
+    "secondaryMuscles": ["forearms"],
+    "equipments": ["dumbbell"],
+    "difficulty": "beginner",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/WMgglZ5.gif",
+      "480p": "https://assets.exercisedb.dev/media/NNif7YW.gif",
+      "720p": "https://assets.exercisedb.dev/media/cCXsZZL.gif",
+      "1080p": "https://assets.exercisedb.dev/media/r2uDLlU.gif"
+    },
+    "overview": "The dumbbell reverse spider curl is an isolation exercise targeting the biceps and forearms. It is performed standing with dumbbells, focusing on curling the weights with palms facing the body, which emphasizes the brachialis and forearm muscles.",
+    "instructions": [
+      "Step:1 Stand up straight with a dumbbell in each hand, palms facing your body and arms fully extended.",
+      "Step:2 Keeping your upper arms stationary, exhale and curl the weights while contracting your biceps.",
+      "Step:3 Continue to raise the dumbbells until your biceps are fully contracted and the dumbbells are at shoulder level.",
+      "Step:4 Hold the contracted position for a brief pause as you squeeze your biceps.",
+      "Step:5 Inhale and slowly begin to lower the dumbbells back to the starting position.",
+      "Step:6 Repeat for the desired number of repetitions."
+    ],
+    "relatedExerciseIds": ["edb_BtoQaaU", "edb_5Y6MWWc", "edb_xD05pyD", "edb_RBPtlAz"]
+  },
+  {
+    "exerciseId": "edb_doAXja5",
+    "name": "bent knee lying twist (male)",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/SSVD4XI.png",
+      "480p": "https://assets.exercisedb.dev/media/zrtU3sv.png",
+      "720p": "https://assets.exercisedb.dev/media/QKEl4H7.png",
+      "1080p": "https://assets.exercisedb.dev/media/onpKifl.png"
+    },
+    "bodyParts": ["upper legs"],
+    "targetMuscles": ["glutes"],
+    "secondaryMuscles": ["obliques", "hip flexors"],
+    "equipments": ["body weight"],
+    "difficulty": "beginner",
+    "exerciseTypes": ["mobility"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/ZFfmlKU.gif",
+      "480p": "https://assets.exercisedb.dev/media/ScnRfQz.gif",
+      "720p": "https://assets.exercisedb.dev/media/Ob1SObR.gif",
+      "1080p": "https://assets.exercisedb.dev/media/Bwndn0I.gif"
+    },
+    "overview": "The bent knee lying twist (male) is a bodyweight exercise that targets the glutes and also engages the obliques and hip flexors. It involves lying on your back with bent knees and twisting them side to side, which helps improve flexibility and mobility in the lower back and hips.",
+    "instructions": [
+      "Step:1 Lie flat on your back with your knees bent and feet flat on the ground.",
+      "Step:2 Extend your arms out to the sides, perpendicular to your body.",
+      "Step:3 Keeping your knees together, slowly lower them to one side, aiming to touch the ground with your knees.",
+      "Step:4 Pause for a moment, then engage your core and slowly lift your knees back to the starting position.",
+      "Step:5 Repeat the movement to the other side.",
+      "Step:6 Continue alternating sides for the desired number of repetitions."
+    ],
+    "relatedExerciseIds": [
+      "edb_aHuMRSo",
+      "edb_v85tIXj",
+      "edb_cLNspvn",
+      "edb_CBuXqq3",
+      "edb_V9SSvwm",
+      "edb_Vvpa9C1"
+    ]
+  },
+  {
+    "exerciseId": "edb_bgpSDRE",
+    "name": "lever front pulldown",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/7U01RUR.png",
+      "480p": "https://assets.exercisedb.dev/media/LR5ZIJg.png",
+      "720p": "https://assets.exercisedb.dev/media/jANQ7za.png",
+      "1080p": "https://assets.exercisedb.dev/media/WnuWsrM.png"
+    },
+    "bodyParts": ["back"],
+    "targetMuscles": ["lats"],
+    "secondaryMuscles": ["biceps", "rhomboids", "rear deltoids"],
+    "equipments": ["leverage machine"],
+    "difficulty": "beginner",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/hoiSWBF.gif",
+      "480p": "https://assets.exercisedb.dev/media/6Zl5nP9.gif",
+      "720p": "https://assets.exercisedb.dev/media/P12olQs.gif",
+      "1080p": "https://assets.exercisedb.dev/media/OaVWQJF.gif"
+    },
+    "overview": "The lever front pulldown is a machine-based exercise targeting the latissimus dorsi (lats) and is commonly used to build back strength and muscle mass. It involves pulling handles down towards the chest while seated, using a leverage machine.",
+    "instructions": [
+      "Step:1 Adjust the seat height and position yourself on the machine with your knees under the pads and your feet flat on the ground.",
+      "Step:2 Grasp the handles with an overhand grip, slightly wider than shoulder-width apart.",
+      "Step:3 Sit upright with your chest lifted and your shoulders back, maintaining a slight arch in your lower back.",
+      "Step:4 Engage your lats and pull the handles down towards your chest, squeezing your shoulder blades together.",
+      "Step:5 Pause for a moment at the bottom of the movement, then slowly release the handles back to the starting position.",
+      "Step:6 Repeat for the desired number of repetitions."
+    ],
+    "relatedExerciseIds": [
+      "edb_zjf1wDy",
+      "edb_u5J2vwP",
+      "edb_BMYG8QE",
+      "edb_wz1UUGO",
+      "edb_oyqyH58",
+      "edb_71eUSsN"
+    ]
+  },
+  {
+    "exerciseId": "edb_HpVF0K4",
+    "name": "lever seated row",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/gRRfNqQ.png",
+      "480p": "https://assets.exercisedb.dev/media/1vzxvVh.png",
+      "720p": "https://assets.exercisedb.dev/media/nXVXAtu.png",
+      "1080p": "https://assets.exercisedb.dev/media/QEoQ0vT.png"
+    },
+    "bodyParts": ["back"],
+    "targetMuscles": ["upper back"],
+    "secondaryMuscles": ["biceps", "forearms"],
+    "equipments": ["leverage machine"],
+    "difficulty": "beginner",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/XN2jgrj.gif",
+      "480p": "https://assets.exercisedb.dev/media/T3E5W6G.gif",
+      "720p": "https://assets.exercisedb.dev/media/R0yUVzQ.gif",
+      "1080p": "https://assets.exercisedb.dev/media/uwXXqiq.gif"
+    },
+    "overview": "The lever seated row is a machine-based exercise targeting the upper back. It involves pulling handles towards the torso while seated, focusing on squeezing the shoulder blades together.",
+    "instructions": [
+      "Step:1 Adjust the seat height and footrests to a comfortable position.",
+      "Step:2 Sit on the machine with your chest against the pad and your feet on the footrests.",
+      "Step:3 Grasp the handles with an overhand grip, shoulder-width apart.",
+      "Step:4 Keep your back straight and your core engaged.",
+      "Step:5 Pull the handles towards your body, squeezing your shoulder blades together.",
+      "Step:6 Pause for a moment at the peak of the movement.",
+      "Step:7 Slowly release the handles and return to the starting position.",
+      "Step:8 Repeat for the desired number of repetitions."
+    ],
+    "relatedExerciseIds": [
+      "edb_8VfVfX5",
+      "edb_2t2myCg",
+      "edb_QMJWDuJ",
+      "edb_PEoYovn",
+      "edb_RL2glv9"
+    ]
+  },
+  {
+    "exerciseId": "edb_dy6Uls1",
+    "name": "dumbbell standing concentration curl",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/nLWXInC.png",
+      "480p": "https://assets.exercisedb.dev/media/hAtGipR.png",
+      "720p": "https://assets.exercisedb.dev/media/Xn1wAZs.png",
+      "1080p": "https://assets.exercisedb.dev/media/zOhxitz.png"
+    },
+    "bodyParts": ["upper arms"],
+    "targetMuscles": ["biceps"],
+    "secondaryMuscles": ["forearms"],
+    "equipments": ["dumbbell"],
+    "difficulty": "beginner",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/jvGFZ1o.gif",
+      "480p": "https://assets.exercisedb.dev/media/kGYyBbu.gif",
+      "720p": "https://assets.exercisedb.dev/media/MON25OV.gif",
+      "1080p": "https://assets.exercisedb.dev/media/xeiTf1x.gif"
+    },
+    "overview": "The dumbbell standing concentration curl is an isolation exercise targeting the biceps, performed while standing and using one arm at a time for focused contraction.",
+    "instructions": [
+      "Step:1 Stand with your feet shoulder-width apart and hold a dumbbell in one hand, with your arm fully extended and palm facing inwards.",
+      "Step:2 Place your opposite hand on your thigh for support.",
+      "Step:3 Keeping your upper arm stationary, exhale and curl the dumbbell towards your shoulder by contracting your biceps.",
+      "Step:4 Continue to raise the dumbbell until your biceps are fully contracted and the dumbbell is at shoulder level.",
+      "Step:5 Hold the contracted position for a brief pause as you squeeze your biceps.",
+      "Step:6 Inhale and slowly lower the dumbbell back to the starting position.",
+      "Step:7 Repeat for the desired number of repetitions, then switch arms."
+    ],
+    "relatedExerciseIds": [
+      "edb_BtoQaaU",
+      "edb_5Y6MWWc",
+      "edb_xD05pyD",
+      "edb_RBPtlAz",
+      "edb_eFUP0eg",
+      "edb_GQUZTUy"
+    ]
+  },
+  {
+    "exerciseId": "edb_Pzmth9k",
+    "name": "cable decline fly",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/iaY50Cx.png",
+      "480p": "https://assets.exercisedb.dev/media/3e6IdUK.png",
+      "720p": "https://assets.exercisedb.dev/media/FxaVHkO.png",
+      "1080p": "https://assets.exercisedb.dev/media/zToBxSV.png"
+    },
+    "bodyParts": ["chest"],
+    "targetMuscles": ["pectorals"],
+    "secondaryMuscles": ["shoulders", "triceps"],
+    "equipments": ["cable"],
+    "difficulty": "intermediate",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/RC89gYI.gif",
+      "480p": "https://assets.exercisedb.dev/media/q5JBa25.gif",
+      "720p": "https://assets.exercisedb.dev/media/cKFAK6p.gif",
+      "1080p": "https://assets.exercisedb.dev/media/DWUlObl.gif"
+    },
+    "overview": "The cable decline fly is an isolation exercise targeting the pectoral muscles using a cable machine set to a decline angle. It emphasizes the lower chest and involves controlled arm movement to stretch and contract the chest muscles.",
+    "instructions": [
+      "Step:1 Adjust the cable machine to a decline position.",
+      "Step:2 Stand facing away from the machine with your feet shoulder-width apart.",
+      "Step:3 Hold the handles with your palms facing forward and your arms extended straight out in front of you.",
+      "Step:4 Keeping a slight bend in your elbows, open your arms out to the sides in a controlled motion.",
+      "Step:5 Pause for a moment at the fully extended position, then slowly return to the starting position.",
+      "Step:6 Repeat for the desired number of repetitions."
+    ],
+    "relatedExerciseIds": ["edb_o8yorNj", "edb_iDXeEao", "edb_uENl6Hj", "edb_OpexXOF"]
+  },
+  {
+    "exerciseId": "edb_R871l4F",
+    "name": "smith leg press",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/YpQikO3.png",
+      "480p": "https://assets.exercisedb.dev/media/1mADd1N.png",
+      "720p": "https://assets.exercisedb.dev/media/iyTgHJj.png",
+      "1080p": "https://assets.exercisedb.dev/media/gML67Cc.png"
+    },
+    "bodyParts": ["upper legs"],
+    "targetMuscles": ["glutes"],
+    "secondaryMuscles": ["quadriceps", "hamstrings", "calves"],
+    "equipments": ["smith machine"],
+    "difficulty": "beginner",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/5jRGE2T.gif",
+      "480p": "https://assets.exercisedb.dev/media/GR89qdx.gif",
+      "720p": "https://assets.exercisedb.dev/media/r5vN9Nt.gif",
+      "1080p": "https://assets.exercisedb.dev/media/FbtmghQ.gif"
+    },
+    "overview": "The smith leg press is a lower body exercise performed on a smith machine, targeting the glutes with secondary emphasis on the quadriceps, hamstrings, and calves. It involves pressing a footplate away from the body while seated, using the legs to extend and flex at the knees and hips.",
+    "instructions": [
+      "Step:1 Adjust the seat and footplate of the smith machine to a comfortable position.",
+      "Step:2 Sit on the machine with your back against the backrest and your feet shoulder-width apart on the footplate.",
+      "Step:3 Grasp the handles or sides of the machine for stability.",
+      "Step:4 Push the footplate away from you by extending your legs, keeping your back against the backrest.",
+      "Step:5 Pause for a moment at the fully extended position.",
+      "Step:6 Slowly bend your knees and lower the footplate back towards you, returning to the starting position.",
+      "Step:7 Repeat for the desired number of repetitions."
+    ],
+    "relatedExerciseIds": ["edb_ELrD8wK", "edb_uqn1sU9", "edb_HKUPdiv", "edb_gAeMRtg"]
+  },
+  {
+    "exerciseId": "edb_A7wEril",
+    "name": "dumbbell palms in incline bench press",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/NthKAxd.png",
+      "480p": "https://assets.exercisedb.dev/media/rvY7ulf.png",
+      "720p": "https://assets.exercisedb.dev/media/mMAD33Y.png",
+      "1080p": "https://assets.exercisedb.dev/media/JRmFTok.png"
+    },
+    "bodyParts": ["upper arms"],
+    "targetMuscles": ["triceps"],
+    "secondaryMuscles": ["chest", "shoulders"],
+    "equipments": ["dumbbell"],
+    "difficulty": "intermediate",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/axx1F00.gif",
+      "480p": "https://assets.exercisedb.dev/media/WQSBodt.gif",
+      "720p": "https://assets.exercisedb.dev/media/w1TbkVL.gif",
+      "1080p": "https://assets.exercisedb.dev/media/4hHgOV6.gif"
+    },
+    "overview": "The dumbbell palms in incline bench press is a strength exercise targeting the triceps, with secondary emphasis on the chest and shoulders. It is performed on an incline bench with dumbbells, using a palms-in grip to keep the elbows close to the body, which increases triceps activation.",
+    "instructions": [
+      "Step:1 Set up an incline bench at a 45-degree angle.",
+      "Step:2 Sit on the bench with your back against the backrest and feet flat on the ground.",
+      "Step:3 Hold a dumbbell in each hand with an overhand grip, palms facing inwards.",
+      "Step:4 Extend your arms straight up above your chest, keeping a slight bend in your elbows.",
+      "Step:5 Lower the dumbbells slowly towards your shoulders, keeping your elbows close to your body.",
+      "Step:6 Pause for a moment at the bottom, then press the dumbbells back up to the starting position.",
+      "Step:7 Repeat for the desired number of repetitions."
+    ],
+    "relatedExerciseIds": [
+      "edb_E4W5P4R",
+      "edb_EMsVt4I",
+      "edb_d7ediye",
+      "edb_r5V7ACi",
+      "edb_VFX0oia",
+      "edb_c53pUdy"
+    ]
+  },
+  {
+    "exerciseId": "edb_PAjWkza",
+    "name": "assisted hanging knee raise with throw down",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/xE9zvtZ.png",
+      "480p": "https://assets.exercisedb.dev/media/w3NeF4H.png",
+      "720p": "https://assets.exercisedb.dev/media/GkrKPg1.png",
+      "1080p": "https://assets.exercisedb.dev/media/KkLIHoO.png"
+    },
+    "bodyParts": ["waist"],
+    "targetMuscles": ["abs"],
+    "secondaryMuscles": ["hip flexors", "lower back"],
+    "equipments": ["assisted"],
+    "difficulty": "advanced",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/NQ5mKcn.gif",
+      "480p": "https://assets.exercisedb.dev/media/fIwKxzR.gif",
+      "720p": "https://assets.exercisedb.dev/media/NW9JXFP.gif",
+      "1080p": "https://assets.exercisedb.dev/media/VJisVB8.gif"
+    },
+    "overview": "The assisted hanging knee raise with throw down is an advanced core exercise that targets the abdominal muscles, with additional engagement of the hip flexors and lower back. The movement involves hanging from a pull-up bar, raising the knees to the chest, and then explosively throwing the legs downward, requiring significant core strength, coordination, and control.",
+    "instructions": [
+      "Step:1 Hang from a pull-up bar with your arms fully extended and your palms facing away from you.",
+      "Step:2 Engage your core and lift your knees towards your chest, keeping your legs together.",
+      "Step:3 Once your knees are at chest level, explosively throw your legs down towards the ground, extending them fully.",
+      "Step:4 Allow your legs to swing back up and repeat the movement for the desired number of repetitions."
+    ],
+    "relatedExerciseIds": ["edb_d4i3mij", "edb_sL5knmV", "edb_eHeW853", "edb_jSwHrgR"]
+  },
+  {
+    "exerciseId": "edb_MKnLBVG",
+    "name": "cable seated curl",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/HGKsg4E.png",
+      "480p": "https://assets.exercisedb.dev/media/L2Qf8fl.png",
+      "720p": "https://assets.exercisedb.dev/media/xfrzaPR.png",
+      "1080p": "https://assets.exercisedb.dev/media/t8e8On4.png"
+    },
+    "bodyParts": ["upper arms"],
+    "targetMuscles": ["biceps"],
+    "secondaryMuscles": ["forearms"],
+    "equipments": ["cable"],
+    "difficulty": "beginner",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/OCpWmNi.gif",
+      "480p": "https://assets.exercisedb.dev/media/5ASFFO1.gif",
+      "720p": "https://assets.exercisedb.dev/media/kk7FvOl.gif",
+      "1080p": "https://assets.exercisedb.dev/media/jgyN6EY.gif"
+    },
+    "overview": "The cable seated curl is an isolation exercise targeting the biceps, performed on a cable machine while seated. It emphasizes controlled movement and constant tension on the biceps throughout the range of motion.",
+    "instructions": [
+      "Step:1 Sit on a cable machine with your feet flat on the ground and your back straight.",
+      "Step:2 Grasp the cable attachment with an underhand grip, palms facing up, and your arms fully extended.",
+      "Step:3 Keeping your upper arms stationary, exhale and curl the cable attachment towards your shoulders, contracting your biceps.",
+      "Step:4 Pause for a moment at the top of the movement, squeezing your biceps.",
+      "Step:5 Inhale and slowly lower the cable attachment back to the starting position, fully extending your arms.",
+      "Step:6 Repeat for the desired number of repetitions."
+    ],
+    "relatedExerciseIds": [
+      "edb_ikiKTuR",
+      "edb_ZsAFJEg",
+      "edb_AzvpLw5",
+      "edb_MeDhBeQ",
+      "edb_Rc0M1b6",
+      "edb_eqrXhr6"
+    ]
+  },
+  {
+    "exerciseId": "edb_wJYsAYs",
+    "name": "barbell standing calf raise",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/tlgs3pb.png",
+      "480p": "https://assets.exercisedb.dev/media/iSgAPIL.png",
+      "720p": "https://assets.exercisedb.dev/media/deEHGvT.png",
+      "1080p": "https://assets.exercisedb.dev/media/uzApei2.png"
+    },
+    "bodyParts": ["lower legs"],
+    "targetMuscles": ["calves"],
+    "secondaryMuscles": ["hamstrings", "glutes"],
+    "equipments": ["barbell"],
+    "difficulty": "intermediate",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/F297BwB.gif",
+      "480p": "https://assets.exercisedb.dev/media/0cdsoy9.gif",
+      "720p": "https://assets.exercisedb.dev/media/JnKoWRb.gif",
+      "1080p": "https://assets.exercisedb.dev/media/5BwUpdJ.gif"
+    },
+    "overview": "The barbell standing calf raise is a strength exercise targeting the calves. It involves standing with a barbell across your upper back and raising your heels off the ground to work the calf muscles.",
+    "instructions": [
+      "Step:1 Stand with your feet shoulder-width apart and place a barbell across your upper back.",
+      "Step:2 Raise your heels off the ground as high as possible, using only your toes.",
+      "Step:3 Pause for a moment at the top, then slowly lower your heels back down to the starting position.",
+      "Step:4 Repeat for the desired number of repetitions."
+    ],
+    "relatedExerciseIds": ["edb_wvIHWNY", "edb_lBYdjKY", "edb_Y2XAYg1", "edb_nsbv2ms"]
+  },
+  {
+    "exerciseId": "edb_0RFyrTQ",
+    "name": "weighted hyperextension (on stability ball)",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/nHDQ4rA.png",
+      "480p": "https://assets.exercisedb.dev/media/4jGEquu.png",
+      "720p": "https://assets.exercisedb.dev/media/DnMmILW.png",
+      "1080p": "https://assets.exercisedb.dev/media/XFAD6IC.png"
+    },
+    "bodyParts": ["back"],
+    "targetMuscles": ["spine"],
+    "secondaryMuscles": ["glutes", "hamstrings"],
+    "equipments": ["weighted"],
+    "difficulty": "intermediate",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/abfmnlx.gif",
+      "480p": "https://assets.exercisedb.dev/media/1TKhrTM.gif",
+      "720p": "https://assets.exercisedb.dev/media/ygS2EZX.gif",
+      "1080p": "https://assets.exercisedb.dev/media/ff06IxT.gif"
+    },
+    "overview": "The weighted hyperextension on a stability ball targets the spinal erectors and is performed by lying face down on a stability ball, anchoring the feet, and extending the back while holding additional weight. This exercise also engages the glutes and hamstrings as secondary muscles.",
+    "instructions": [
+      "Step:1 Position yourself face down on a stability ball with your hips resting on the ball and your feet against a wall for stability.",
+      "Step:2 Place your hands behind your head or cross them over your chest.",
+      "Step:3 Engage your core and slowly lift your upper body off the ball, extending your back until your body forms a straight line.",
+      "Step:4 Pause for a moment at the top, then slowly lower your upper body back down to the starting position.",
+      "Step:5 Repeat for the desired number of repetitions."
+    ],
+    "relatedExerciseIds": [
+      "edb_AVG1hy0",
+      "edb_Wy01ziP",
+      "edb_ksrGvkx",
+      "edb_myuIvMP",
+      "edb_wfVrXY8",
+      "edb_2xpRswv"
+    ]
+  },
+  {
+    "exerciseId": "edb_4H4uTEn",
+    "name": "cable seated crunch",
+    "imageUrls": {
+      "360p": "https://assets.exercisedb.dev/media/4y2R4ED.png",
+      "480p": "https://assets.exercisedb.dev/media/K8g8K8W.png",
+      "720p": "https://assets.exercisedb.dev/media/jGNereb.png",
+      "1080p": "https://assets.exercisedb.dev/media/0ap3Ow6.png"
+    },
+    "bodyParts": ["waist"],
+    "targetMuscles": ["abs"],
+    "secondaryMuscles": ["obliques"],
+    "equipments": ["cable"],
+    "difficulty": "intermediate",
+    "exerciseTypes": ["strength"],
+    "gifUrls": {
+      "360p": "https://assets.exercisedb.dev/media/oq534E1.gif",
+      "480p": "https://assets.exercisedb.dev/media/gFgvRrl.gif",
+      "720p": "https://assets.exercisedb.dev/media/2WRNbv9.gif",
+      "1080p": "https://assets.exercisedb.dev/media/rQDDn3o.gif"
+    },
+    "overview": "The cable seated crunch is an abdominal exercise performed on a cable machine. It targets the abs and also works the obliques as secondary muscles. The movement involves curling the upper body forward against resistance, focusing on contracting the core.",
+    "instructions": [
+      "Step:1 Sit on a cable machine with your feet flat on the ground and your knees bent.",
+      "Step:2 Hold the cable handle with both hands and position it behind your head.",
+      "Step:3 Engage your abs and slowly curl your upper body forward, bringing your chest towards your knees.",
+      "Step:4 Pause for a moment at the top, then slowly return to the starting position.",
+      "Step:5 Repeat for the desired number of repetitions."
+    ],
+    "relatedExerciseIds": ["edb_0zwr0v5", "edb_8raiBv7", "edb_XC6Y4nM", "edb_FEsIlDA"]
+  }
+]

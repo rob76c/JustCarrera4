@@ -2,15 +2,23 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import Logo from './Logo';
 
-const TABS = [
+// Trainers manage programs from a Workouts tab; only clients get a Log tab.
+const CLIENT_TABS = [
   { to: '/dashboard', label: 'Home', icon: '⌂' },
   { to: '/live', label: 'Live', icon: '◉' },
   { to: '/log', label: 'Log', icon: '▤' },
 ];
 
+const TRAINER_TABS = [
+  { to: '/dashboard', label: 'Home', icon: '⌂' },
+  { to: '/live', label: 'Live', icon: '◉' },
+  { to: '/workouts', label: 'Workouts', icon: '▦' },
+];
+
 export default function Shell({ children }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
+  const tabs = user?.role === 'trainer' ? TRAINER_TABS : CLIENT_TABS;
 
   return (
     <div className="min-h-screen bg-void">
@@ -35,7 +43,7 @@ export default function Shell({ children }) {
       {/* Bottom tab bar */}
       <nav className="fixed bottom-0 inset-x-0 z-40 bg-obsidian/90 backdrop-blur-md border-t border-white/10">
         <div className="max-w-md mx-auto grid grid-cols-3">
-          {TABS.map((t) => (
+          {tabs.map((t) => (
             <NavLink
               key={t.to}
               to={t.to}

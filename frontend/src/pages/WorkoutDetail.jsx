@@ -90,7 +90,17 @@ export default function WorkoutDetail() {
             <div className="flex items-center justify-between mb-4">
               <div className="flex items-center gap-4">
                 <span className="text-white/20 font-bold text-xl">{ex.sequence_order}</span>
-                <h2 className="text-white font-semibold text-lg">{ex.name}</h2>
+                <div>
+                  <h2 className="text-white font-semibold text-lg capitalize">{ex.name}</h2>
+                  <div className="text-white/40 text-sm">
+                    {ex.sets.length} set{ex.sets.length !== 1 && 's'}
+                    {' × '}
+                    {ex.mode === 'time'
+                      ? `${ex.target_time_seconds ?? '—'}s`
+                      : `${ex.sets[0]?.target_reps ?? '—'} reps`}
+                    {ex.rest_seconds != null && ` · ${ex.rest_seconds}s rest`}
+                  </div>
+                </div>
               </div>
               <div className="flex gap-2">
                 <button className="btn-ghost text-sm py-2" onClick={() => setPlaying(ex.name)}>▶ Guide</button>
