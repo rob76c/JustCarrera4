@@ -173,13 +173,31 @@ export default function ClientProgram() {
     [allWorkouts, clientId]
   );
 
+  // One card per distinct workout (grouped by title): the copies created by
+  // assigning a workout to clients collapse into a single entry, tagged with
+  // how many times it's been assigned to THIS client.
   const library = useMemo(() => {
+    const groups = new Map();
+    for (const w of allWorkouts) {
+      const key = w.title.trim().toLowerCase();
+      if (!groups.has(key)) groups.set(key, []);
+      groups.get(key).push(w);
+    }
     const q = libQuery.trim().toLowerCase();
-    if (!q) return allWorkouts;
-    return allWorkouts.filter((w) =>
-      [w.title, ...w.exercises.map((e) => e.name)].join(' ').toLowerCase().includes(q)
-    );
-  }, [allWorkouts, libQuery]);
+    return [...groups.values()]
+      .map((group) => ({
+        // Drag a version not tied to this client so dropping assigns a fresh
+        // copy; fall back to the client's own workout (dropping moves it).
+        rep:
+          group.find((w) => !w.assigned_to_client_id) ||
+          group.find((w) => w.assigned_to_client_id !== clientId) ||
+          group[0],
+        assignedCount: group.filter((w) => w.assigned_to_client_id === clientId).length,
+      }))
+      .filter(({ rep }) =>
+        !q || [rep.title, ...rep.exercises.map((e) => e.name)].join(' ').toLowerCase().includes(q)
+      );
+  }, [allWorkouts, libQuery, clientId]);
 
   const startDrag = (e, w) => {
     dragWorkout.current = w;
@@ -338,7 +356,7 @@ export default function ClientProgram() {
         <aside className="card p-5 lg:sticky lg:top-6">
           <h2 className="text-white font-semibold mb-1">Workout library</h2>
           <p className="text-white/30 text-xs mb-3">
-            Drag a workout into a phase. Workouts belonging to other clients are added as copies.
+            Each workout appears once — drag it into a phase to assign it to {program.client_name}.
           </p>
           <input
             className="input py-2.5 mb-3"
@@ -355,31 +373,26 @@ export default function ClientProgram() {
                 {allWorkouts.length === 0 ? 'No workouts built yet.' : `No workouts match “${libQuery}”.`}
               </p>
             )}
-            {library.map((w) => {
-              const inProgram = w.assigned_to_client_id === clientId;
-              const phaseName = inProgram && w.phase_id
-                ? program.phases.find((p) => p.id === w.phase_id)?.name
-                : null;
-              const tag = inProgram
-                ? (phaseName ? `In ${phaseName}` : 'This client · unfiled')
-                : w.assigned_to_client_id ? 'Another client' : 'Unassigned';
-              return (
-                <div
-                  key={w.id}
-                  className="card bg-graphite/60 p-3 cursor-grab active:cursor-grabbing hover:border-white/20"
-                  draggable
-                  onDragStart={(e) => startDrag(e, w)}
-                  onDragEnd={endDrag}
-                >
-                  <div className="text-white text-sm font-medium truncate">{w.title}</div>
-                  <div className="text-white/30 text-xs mt-0.5">
-                    {w.exercises.length} exercise{w.exercises.length !== 1 && 's'}
-                    {' · '}
-                    <span className={inProgram ? 'text-neon-amber/70' : ''}>{tag}</span>
-                  </div>
+            {library.map(({ rep, assignedCount }) => (
+              <div
+                key={rep.id}
+                className="card bg-graphite/60 p-3 cursor-grab active:cursor-grabbing hover:border-white/20"
+                draggable
+                onDragStart={(e) => startDrag(e, rep)}
+                onDragEnd={endDrag}
+              >
+                <div className="text-white text-sm font-medium truncate">{rep.title}</div>
+                <div className="text-white/30 text-xs mt-0.5">
+                  {rep.exercises.length} exercise{rep.exercises.length !== 1 && 's'}
+                  {' · '}
+                  {assignedCount > 0 ? (
+                    <span className="text-neon-amber/70">Assigned {assignedCount}×</span>
+                  ) : (
+                    'Unassigned'
+                  )}
                 </div>
-              );
-            })}
+              </div>
+            ))}
           </div>
         </aside>
       </div>
