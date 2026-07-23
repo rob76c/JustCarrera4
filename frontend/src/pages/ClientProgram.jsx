@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { api } from '../api/client';
 import Shell from '../components/Shell';
@@ -145,24 +145,71 @@ export default function ClientProgram() {
   const { id: clientId } = useParams();
   const { user } = useAuth();
   const [program, setProgram] = useState(null);
-  const [workouts, setWorkouts] = useState([]);
+  const [allWorkouts, setAllWorkouts] = useState([]); // every workout the trainer ever built
   const [schedules, setSchedules] = useState({}); // workout_id -> [iso dates]
   const [loadError, setLoadError] = useState('');
+  const [notice, setNotice] = useState('');
+  const [libQuery, setLibQuery] = useState('');
   const [addingWeeks, setAddingWeeks] = useState(4);
   const [addBusy, setAddBusy] = useState(false);
   const [scheduling, setScheduling] = useState(null); // workout being scheduled
+  const dragWorkout = useRef(null); // library workout being dragged
+  const [overPhase, setOverPhase] = useState(null);
 
   useEffect(() => {
     Promise.all([api.get(`/programs/client/${clientId}`), api.get('/workouts')])
       .then(([p, ws]) => {
         setProgram(p);
-        setWorkouts(ws.filter((w) => w.assigned_to_client_id === clientId));
+        setAllWorkouts(ws);
         const map = {};
         for (const s of p.scheduled) (map[s.workout_id] ||= []).push(s.date);
         setSchedules(map);
       })
       .catch((err) => setLoadError(err.message));
   }, [clientId]);
+
+  const clientWorkouts = useMemo(
+    () => allWorkouts.filter((w) => w.assigned_to_client_id === clientId),
+    [allWorkouts, clientId]
+  );
+
+  const library = useMemo(() => {
+    const q = libQuery.trim().toLowerCase();
+    if (!q) return allWorkouts;
+    return allWorkouts.filter((w) =>
+      [w.title, ...w.exercises.map((e) => e.name)].join(' ').toLowerCase().includes(q)
+    );
+  }, [allWorkouts, libQuery]);
+
+  const startDrag = (e, w) => {
+    dragWorkout.current = w;
+    e.dataTransfer.setData('text/plain', w.title); // required by Firefox to start a drag
+    e.dataTransfer.effectAllowed = 'copyMove';
+  };
+
+  const endDrag = () => {
+    dragWorkout.current = null;
+    setOverPhase(null);
+  };
+
+  const dropOnPhase = async (phase) => {
+    const w = dragWorkout.current;
+    endDrag();
+    if (!w) return;
+    if (w.assigned_to_client_id === clientId && w.phase_id === phase.id) return; // already filed here
+    setNotice('');
+    try {
+      const r = await api.post(`/programs/phases/${phase.id}/workouts`, { workout_id: w.id });
+      setAllWorkouts(await api.get('/workouts'));
+      setNotice(
+        r.action === 'copied'
+          ? `Added a copy of “${w.title}” to ${phase.name}.`
+          : `Moved “${w.title}” to ${phase.name}.`
+      );
+    } catch (err) {
+      setNotice(err.message);
+    }
+  };
 
   if (user?.role !== 'trainer') return <Navigate to="/dashboard" replace />;
   if (loadError) {
@@ -196,7 +243,7 @@ export default function ClientProgram() {
     setScheduling(null);
   };
 
-  const unphased = workouts.filter(
+  const unphased = clientWorkouts.filter(
     (w) => !w.phase_id || !program.phases.some((p) => p.id === w.phase_id)
   );
 
@@ -212,11 +259,21 @@ export default function ClientProgram() {
         </div>
       </div>
 
-      <div className="space-y-6">
+      <div className="grid lg:grid-cols-[1fr_340px] gap-8 items-start">
+        <div className="space-y-6">
+        {notice && <div className="card p-4 text-neon-amber text-sm">{notice}</div>}
         {program.phases.map((phase) => {
-          const phaseWorkouts = workouts.filter((w) => w.phase_id === phase.id);
+          const phaseWorkouts = clientWorkouts.filter((w) => w.phase_id === phase.id);
           return (
-            <section key={phase.id} className="card p-6">
+            <section
+              key={phase.id}
+              className={`card p-6 transition-all duration-200 ${
+                overPhase === phase.id ? 'border-neon-pink/60 shadow-glow' : ''
+              }`}
+              onDragOver={(e) => { e.preventDefault(); setOverPhase(phase.id); }}
+              onDragLeave={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setOverPhase(null); }}
+              onDrop={(e) => { e.preventDefault(); dropOnPhase(phase); }}
+            >
               <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
                 <div className="flex items-center gap-3">
                   <span className="text-white/25 text-xl">▤</span>
@@ -233,7 +290,9 @@ export default function ClientProgram() {
                 </Link>
               </div>
               {phaseWorkouts.length === 0 ? (
-                <p className="text-white/25 text-sm pl-9">No workouts in this phase yet.</p>
+                <p className="text-white/25 text-sm pl-9">
+                  No workouts in this phase yet — drag one in from the library or build a new one.
+                </p>
               ) : (
                 <div className="space-y-2 pl-9">
                   {phaseWorkouts.map((w) => (
@@ -273,6 +332,56 @@ export default function ClientProgram() {
             </div>
           </section>
         )}
+        </div>
+
+        {/* ---------- Right: workout library ---------- */}
+        <aside className="card p-5 lg:sticky lg:top-6">
+          <h2 className="text-white font-semibold mb-1">Workout library</h2>
+          <p className="text-white/30 text-xs mb-3">
+            Drag a workout into a phase. Workouts belonging to other clients are added as copies.
+          </p>
+          <input
+            className="input py-2.5 mb-3"
+            placeholder="Search your workouts…"
+            value={libQuery}
+            onChange={(e) => setLibQuery(e.target.value)}
+          />
+          <div className="text-white/25 text-xs mb-3">
+            {library.length} workout{library.length !== 1 && 's'}
+          </div>
+          <div className="space-y-2 max-h-[60vh] overflow-y-auto pr-1">
+            {library.length === 0 && (
+              <p className="text-white/30 text-sm py-6 text-center">
+                {allWorkouts.length === 0 ? 'No workouts built yet.' : `No workouts match “${libQuery}”.`}
+              </p>
+            )}
+            {library.map((w) => {
+              const inProgram = w.assigned_to_client_id === clientId;
+              const phaseName = inProgram && w.phase_id
+                ? program.phases.find((p) => p.id === w.phase_id)?.name
+                : null;
+              const tag = inProgram
+                ? (phaseName ? `In ${phaseName}` : 'This client · unfiled')
+                : w.assigned_to_client_id ? 'Another client' : 'Unassigned';
+              return (
+                <div
+                  key={w.id}
+                  className="card bg-graphite/60 p-3 cursor-grab active:cursor-grabbing hover:border-white/20"
+                  draggable
+                  onDragStart={(e) => startDrag(e, w)}
+                  onDragEnd={endDrag}
+                >
+                  <div className="text-white text-sm font-medium truncate">{w.title}</div>
+                  <div className="text-white/30 text-xs mt-0.5">
+                    {w.exercises.length} exercise{w.exercises.length !== 1 && 's'}
+                    {' · '}
+                    <span className={inProgram ? 'text-neon-amber/70' : ''}>{tag}</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </aside>
       </div>
 
       {scheduling && (
