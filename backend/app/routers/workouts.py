@@ -35,6 +35,7 @@ class ExerciseIn(BaseModel):
 class WorkoutIn(BaseModel):
     title: str
     assigned_to_client_id: str | None = None
+    phase_id: str | None = None
     exercises: list[ExerciseIn] = Field(default_factory=list)
 
 
@@ -49,6 +50,7 @@ def _serialize(w: Workout) -> dict:
         "title": w.title,
         "created_by_trainer_id": str(w.created_by_trainer_id),
         "assigned_to_client_id": str(w.assigned_to_client_id) if w.assigned_to_client_id else None,
+        "phase_id": str(w.phase_id) if w.phase_id else None,
         "created_at": w.created_at.isoformat() if w.created_at else None,
         "exercises": [
             {
@@ -130,6 +132,7 @@ def create_workout(body: WorkoutIn, user: User = Depends(require_trainer), db: S
         title=body.title,
         created_by_trainer_id=user.id,
         assigned_to_client_id=uuid.UUID(body.assigned_to_client_id) if body.assigned_to_client_id else None,
+        phase_id=uuid.UUID(body.phase_id) if body.phase_id else None,
     )
     db.add(w)
     db.flush()
@@ -145,6 +148,7 @@ def update_workout(workout_id: str, body: WorkoutIn, user: User = Depends(requir
         raise HTTPException(status_code=403, detail="Not your workout")
     w.title = body.title
     w.assigned_to_client_id = uuid.UUID(body.assigned_to_client_id) if body.assigned_to_client_id else None
+    w.phase_id = uuid.UUID(body.phase_id) if body.phase_id else None
     # Replace the whole exercise tree; delete-orphan cascade removes old sets.
     w.exercises.clear()
     db.flush()

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
 import Shell from '../components/Shell';
 import { Field, SleekSpinner } from '../components/ui';
@@ -105,9 +105,13 @@ function MiniField({ label, children }) {
 export default function WorkoutBuilder() {
   const navigate = useNavigate();
   const { id: editId } = useParams(); // present when editing an existing workout
+  // Set when the builder is opened from a client's Training Program page.
+  const [searchParams] = useSearchParams();
+  const presetClient = searchParams.get('client') || '';
+  const [phaseId, setPhaseId] = useState(searchParams.get('phase') || null);
   const [loading, setLoading] = useState(!!editId);
   const [title, setTitle] = useState('');
-  const [assignTo, setAssignTo] = useState('');
+  const [assignTo, setAssignTo] = useState(presetClient);
   const [clients, setClients] = useState([]);
   const [catalog, setCatalog] = useState([]);
   const [query, setQuery] = useState('');
@@ -136,6 +140,7 @@ export default function WorkoutBuilder() {
         setCatalog(cat);
         setTitle(w.title || '');
         setAssignTo(w.assigned_to_client_id || '');
+        setPhaseId(w.phase_id || null);
         setItems(w.exercises.map((ex) => itemFromSaved(ex, cat)));
       })
       .catch((err) => setError(err.message))
@@ -290,6 +295,7 @@ export default function WorkoutBuilder() {
       const payload = {
         title,
         assigned_to_client_id: assignTo || null,
+        phase_id: phaseId || null,
         exercises: items.map((it, i) => {
           const repsGoal = toInt(it.reps, 10, 1);
           const timeGoal = toInt(it.timeSeconds, 30, 1);
@@ -315,7 +321,9 @@ export default function WorkoutBuilder() {
       const w = editId
         ? await api.put(`/workouts/${editId}`, payload)
         : await api.post('/workouts', payload);
-      navigate(`/workouts/${w.id}`);
+      // Came from a Training Program page — go back to it.
+      if (presetClient) navigate(`/clients/${presetClient}/program`);
+      else navigate(`/workouts/${w.id}`);
     } catch (err) {
       setError(err.message);
     } finally {

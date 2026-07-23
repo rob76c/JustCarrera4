@@ -41,6 +41,7 @@ def apply_schema_upgrades():
         "ALTER TABLE client_profiles ADD COLUMN IF NOT EXISTS units VARCHAR DEFAULT 'imperial'",
         "ALTER TABLE client_profiles ADD COLUMN IF NOT EXISTS meal_workflow VARCHAR DEFAULT 'manual'",
         "ALTER TABLE client_profiles ADD COLUMN IF NOT EXISTS trial_status VARCHAR DEFAULT 'active'",
+        "ALTER TABLE workouts ADD COLUMN IF NOT EXISTS phase_id UUID",
     ]
     with engine.connect() as conn:
         for stmt in statements:

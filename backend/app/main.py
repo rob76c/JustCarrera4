@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 
 from .config import settings
 from .database import Base, SessionLocal, apply_schema_upgrades, engine, init_postgis
-from .routers import ai, auth, equipment, exercises, locations, logs, onboarding, users, vision, workouts, youtube
+from .routers import ai, auth, equipment, exercises, locations, logs, onboarding, programs, users, vision, workouts, youtube
 from .seed.equipment_seed import seed_equipment
 from .seed.exercise_catalog_seed import seed_exercise_catalog
 
@@ -40,7 +40,7 @@ app.add_middleware(
 )
 
 API_PREFIX = "/api"
-for r in (auth, users, onboarding, equipment, exercises, workouts, ai, vision, youtube, locations, logs):
+for r in (auth, users, onboarding, equipment, exercises, workouts, programs, ai, vision, youtube, locations, logs):
     app.include_router(r.router, prefix=API_PREFIX)
 
 

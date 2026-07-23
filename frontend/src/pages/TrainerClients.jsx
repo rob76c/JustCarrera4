@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Navigate } from 'react-router-dom';
+import { Link, Navigate } from 'react-router-dom';
 import { api } from '../api/client';
 import Shell from '../components/Shell';
 import { SleekSpinner } from '../components/ui';
@@ -68,12 +68,15 @@ function Summary({ s }) {
   return (
     <div className="space-y-6">
       {/* Header */}
-      <div className="card p-6 flex items-center gap-4">
+      <div className="card p-6 flex flex-wrap items-center gap-4">
         <Avatar name={s.name} size="w-16 h-16 text-2xl" />
-        <div>
+        <div className="flex-1 min-w-0">
           <h2 className="text-white text-2xl font-bold">{s.name}</h2>
           <div className="text-white/40 text-sm">@{s.username} · {s.email}</div>
         </div>
+        <Link to={`/clients/${s.id}/program`} className="btn-primary py-2.5 text-sm whitespace-nowrap">
+          Training Program
+        </Link>
       </div>
 
       {/* Totals */}
