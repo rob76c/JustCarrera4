@@ -112,9 +112,10 @@ function ScheduleModal({ workout, initialDates, onSave, onClose }) {
   );
 }
 
-function WorkoutRow({ w, dates, onSchedule }) {
+function WorkoutRow({ w, dates, onSchedule, onDelete }) {
   const upcoming = useMemo(() => {
-    const today = new Date().toISOString().slice(0, 10);
+    const now = new Date();
+    const today = iso(now.getFullYear(), now.getMonth(), now.getDate());
     return (dates || []).filter((d) => d >= today).sort();
   }, [dates]);
 
@@ -137,6 +138,13 @@ function WorkoutRow({ w, dates, onSchedule }) {
         </div>
       </Link>
       <button className="btn-ghost py-2 px-5 text-sm" onClick={() => onSchedule(w)}>Schedule</button>
+      <button
+        className="text-white/20 hover:text-neon-pink transition-colors text-lg px-1"
+        title="Delete workout"
+        onClick={() => onDelete(w)}
+      >
+        ✕
+      </button>
     </div>
   );
 }
@@ -210,6 +218,43 @@ export default function ClientProgram() {
     setOverPhase(null);
   };
 
+  const deleteWorkout = async (w) => {
+    if (!window.confirm(`Delete “${w.title}” from this program?`)) return;
+    setNotice('');
+    try {
+      await api.del(`/workouts/${w.id}`);
+      setAllWorkouts((prev) => prev.filter((x) => x.id !== w.id));
+      setSchedules((prev) => {
+        const next = { ...prev };
+        delete next[w.id];
+        return next;
+      });
+    } catch (err) {
+      setNotice(err.message);
+    }
+  };
+
+  // Order workouts inside a phase by their scheduled dates: soonest upcoming
+  // first, then past-only ones (most recent first, oldest last), then
+  // unscheduled ones.
+  const now = new Date();
+  const todayIso = iso(now.getFullYear(), now.getMonth(), now.getDate());
+  const scheduleRank = (w) => {
+    const dates = [...(schedules[w.id] || [])].sort();
+    const upcoming = dates.find((d) => d >= todayIso);
+    if (upcoming) return [0, upcoming];
+    if (dates.length) return [1, dates[dates.length - 1]];
+    return [2, ''];
+  };
+  const byScheduleDate = (a, b) => {
+    const [ga, ka] = scheduleRank(a);
+    const [gb, kb] = scheduleRank(b);
+    if (ga !== gb) return ga - gb;
+    if (ga === 0) return ka < kb ? -1 : ka > kb ? 1 : 0; // soonest first
+    if (ga === 1) return ka > kb ? -1 : ka < kb ? 1 : 0; // oldest last
+    return 0;
+  };
+
   const dropOnPhase = async (phase) => {
     const w = dragWorkout.current;
     endDrag();
@@ -261,9 +306,9 @@ export default function ClientProgram() {
     setScheduling(null);
   };
 
-  const unphased = clientWorkouts.filter(
-    (w) => !w.phase_id || !program.phases.some((p) => p.id === w.phase_id)
-  );
+  const unphased = clientWorkouts
+    .filter((w) => !w.phase_id || !program.phases.some((p) => p.id === w.phase_id))
+    .sort(byScheduleDate);
 
   return (
     <Shell>
@@ -281,7 +326,9 @@ export default function ClientProgram() {
         <div className="space-y-6">
         {notice && <div className="card p-4 text-neon-amber text-sm">{notice}</div>}
         {program.phases.map((phase) => {
-          const phaseWorkouts = clientWorkouts.filter((w) => w.phase_id === phase.id);
+          const phaseWorkouts = clientWorkouts
+            .filter((w) => w.phase_id === phase.id)
+            .sort(byScheduleDate);
           return (
             <section
               key={phase.id}
@@ -314,7 +361,7 @@ export default function ClientProgram() {
               ) : (
                 <div className="space-y-2 pl-9">
                   {phaseWorkouts.map((w) => (
-                    <WorkoutRow key={w.id} w={w} dates={schedules[w.id]} onSchedule={setScheduling} />
+                    <WorkoutRow key={w.id} w={w} dates={schedules[w.id]} onSchedule={setScheduling} onDelete={deleteWorkout} />
                   ))}
                 </div>
               )}
@@ -345,7 +392,7 @@ export default function ClientProgram() {
             </h2>
             <div className="space-y-2">
               {unphased.map((w) => (
-                <WorkoutRow key={w.id} w={w} dates={schedules[w.id]} onSchedule={setScheduling} />
+                <WorkoutRow key={w.id} w={w} dates={schedules[w.id]} onSchedule={setScheduling} onDelete={deleteWorkout} />
               ))}
             </div>
           </section>
