@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session, joinedload
 
-from ..core.security import require_trainer
+from ..core.security import require_client, require_trainer
 from ..database import get_db
 from ..models import Exercise, ProgramPhase, ScheduledWorkout, Set, TrainingProgram, User, Workout
 from .workouts import _serialize as _serialize_workout
@@ -65,6 +65,26 @@ def get_client_program(client_id: str, _: User = Depends(require_trainer), db: S
             for s in schedules
         ],
     }
+
+
+@router.get("/my-schedule")
+def my_schedule(user: User = Depends(require_client), db: Session = Depends(get_db)):
+    """The signed-in client's own scheduled workouts, for their calendar."""
+    rows = (
+        db.query(ScheduledWorkout, Workout)
+        .join(Workout, Workout.id == ScheduledWorkout.workout_id)
+        .filter(ScheduledWorkout.client_id == user.id)
+        .order_by(ScheduledWorkout.scheduled_date)
+        .all()
+    )
+    return [
+        {
+            "workout_id": str(w.id),
+            "title": w.title,
+            "date": s.scheduled_date.isoformat(),
+        }
+        for s, w in rows
+    ]
 
 
 @router.post("/{program_id}/phases", status_code=201)
