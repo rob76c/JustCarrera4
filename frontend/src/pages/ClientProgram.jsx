@@ -1,33 +1,16 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, Navigate, useParams } from 'react-router-dom';
 import { api } from '../api/client';
+import MultiDateCalendar, { isoDate as iso } from '../components/MultiDateCalendar';
 import Shell from '../components/Shell';
 import { SleekSpinner } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June',
-  'July', 'August', 'September', 'October', 'November', 'December'];
-const WEEKDAYS = ['Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa', 'Su'];
-
-const iso = (y, m, d) =>
-  `${y}-${String(m + 1).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
-
-/* Month calendar where any day can be toggled on/off the schedule. */
+/* Pick the days a workout should land on the client's calendar. */
 function ScheduleModal({ workout, initialDates, onSave, onClose }) {
-  const now = new Date();
-  const [view, setView] = useState({ y: now.getFullYear(), m: now.getMonth() });
   const [selected, setSelected] = useState(() => new Set(initialDates));
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
-
-  const todayIso = iso(now.getFullYear(), now.getMonth(), now.getDate());
-  const daysInMonth = new Date(view.y, view.m + 1, 0).getDate();
-  const firstWeekday = (new Date(view.y, view.m, 1).getDay() + 6) % 7; // Monday-first
-
-  const shift = (delta) => {
-    const d = new Date(view.y, view.m + delta, 1);
-    setView({ y: d.getFullYear(), m: d.getMonth() });
-  };
 
   const toggle = (dayIso) =>
     setSelected((prev) => {
@@ -59,40 +42,8 @@ function ScheduleModal({ workout, initialDates, onSave, onClose }) {
         </div>
         <p className="text-white/40 text-sm mb-5">{workout.title} — tap dates to add or remove them.</p>
 
-        <div className="flex items-center justify-between mb-4">
-          <button className="btn-ghost py-1.5 px-4 text-sm" onClick={() => shift(-1)}>←</button>
-          <span className="text-white font-semibold">{MONTHS[view.m]} {view.y}</span>
-          <button className="btn-ghost py-1.5 px-4 text-sm" onClick={() => shift(1)}>→</button>
-        </div>
-
-        <div className="grid grid-cols-7 gap-1 text-center mb-5">
-          {WEEKDAYS.map((d) => (
-            <div key={d} className="text-white/30 text-xs font-semibold uppercase tracking-wider py-2">{d}</div>
-          ))}
-          {Array.from({ length: firstWeekday }).map((_, i) => <div key={`pad-${i}`} />)}
-          {Array.from({ length: daysInMonth }).map((_, i) => {
-            const day = i + 1;
-            const dayIso = iso(view.y, view.m, day);
-            const isSelected = selected.has(dayIso);
-            const isToday = dayIso === todayIso;
-            return (
-              <div key={day} className="flex items-center justify-center py-0.5">
-                <button
-                  type="button"
-                  onClick={() => toggle(dayIso)}
-                  className={`w-9 h-9 flex items-center justify-center rounded-full text-sm transition-all duration-200 ${
-                    isSelected
-                      ? 'bg-gradient-to-br from-neon-pink to-neon-amber text-black font-bold shadow-glow'
-                      : isToday
-                        ? 'border border-neon-pink/60 text-white hover:bg-white/10'
-                        : 'text-white/50 hover:bg-white/10 hover:text-white'
-                  }`}
-                >
-                  {day}
-                </button>
-              </div>
-            );
-          })}
+        <div className="mb-5">
+          <MultiDateCalendar selected={selected} onToggle={toggle} />
         </div>
 
         <div className="flex items-center justify-between gap-3">

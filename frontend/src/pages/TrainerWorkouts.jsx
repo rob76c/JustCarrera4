@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, Navigate } from 'react-router-dom';
 import { api } from '../api/client';
+import MultiDateCalendar, { todayIso } from '../components/MultiDateCalendar';
 import Shell from '../components/Shell';
 import { SleekSpinner } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
@@ -9,10 +10,62 @@ const fmtDate = (iso) =>
   new Date(iso.length === 10 ? `${iso}T00:00:00` : iso)
     .toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 
-const todayIso = () => {
-  const n = new Date();
-  return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
-};
+/* Schedule a single client's copy of a workout without leaving the tab. */
+function ScheduleModal({ workoutTitle, clientName, initialDates, onSubmit, onClose }) {
+  const [selected, setSelected] = useState(() => new Set(initialDates));
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  const toggle = (dayIso) =>
+    setSelected((prev) => {
+      const next = new Set(prev);
+      if (next.has(dayIso)) next.delete(dayIso);
+      else next.add(dayIso);
+      return next;
+    });
+
+  const save = async () => {
+    setSaving(true);
+    setError('');
+    try {
+      await onSubmit([...selected].sort());
+    } catch (err) {
+      setError(err.message);
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-6" onClick={onClose}>
+      <div className="card p-6 w-full max-w-md" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between mb-1">
+          <h3 className="text-white font-semibold">Schedule workout</h3>
+          <button className="text-white/40 hover:text-white" onClick={onClose}>✕</button>
+        </div>
+        <p className="text-white/40 text-sm mb-5">
+          “{workoutTitle}” for {clientName} — tap dates to add or remove them.
+        </p>
+
+        <div className="mb-5">
+          <MultiDateCalendar selected={selected} onToggle={toggle} />
+        </div>
+
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-white/40 text-sm">
+            {selected.size} date{selected.size !== 1 && 's'} selected
+          </span>
+          <div className="flex gap-2">
+            <button className="btn-ghost py-2 text-sm" onClick={onClose}>Cancel</button>
+            <button className="btn-primary py-2 text-sm" onClick={save} disabled={saving}>
+              {saving ? 'Saving…' : 'Save schedule'}
+            </button>
+          </div>
+        </div>
+        {error && <p className="text-neon-pink text-sm mt-3">{error}</p>}
+      </div>
+    </div>
+  );
+}
 
 export default function TrainerWorkouts() {
   const { user } = useAuth();
@@ -21,6 +74,7 @@ export default function TrainerWorkouts() {
   const [clientFilter, setClientFilter] = useState('all'); // 'all' | 'unassigned' | client id
   const [clientQuery, setClientQuery] = useState('');
   const [expanded, setExpanded] = useState(null); // group key with its client list open
+  const [scheduling, setScheduling] = useState(null); // { workoutId, clientName, title, dates }
 
   useEffect(() => {
     api.get('/workouts').then(setWorkouts).catch(() => setWorkouts([]));
@@ -113,6 +167,32 @@ export default function TrainerWorkouts() {
     setExpanded(expanded === key ? null : key);
   };
 
+  const openSchedule = (g, a) =>
+    setScheduling({
+      workoutId: a.workoutIds[0],
+      clientName: clientName[a.clientId] || 'this client',
+      title: g.rep.title,
+      dates: a.dates,
+    });
+
+  // The label covers every unscheduled client: schedule straight away when
+  // there is only one, otherwise open the list so the trainer picks.
+  const scheduleFromLabel = (e, g) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const pending = g.assignments.filter((a) => a.dates.length === 0);
+    if (pending.length === 1) openSchedule(g, pending[0]);
+    else setExpanded(g.key);
+  };
+
+  const saveSchedule = async (dates) => {
+    const r = await api.put(`/programs/workouts/${scheduling.workoutId}/schedule`, { dates });
+    setWorkouts((prev) =>
+      prev.map((w) => (w.id === scheduling.workoutId ? { ...w, scheduled_dates: r.dates } : w))
+    );
+    setScheduling(null);
+  };
+
   const filterButton = (value, label, count) => (
     <button
       key={value}
@@ -185,9 +265,13 @@ export default function TrainerWorkouts() {
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="text-white font-semibold">{g.rep.title}</span>
                         {g.unscheduled > 0 && (
-                          <span className="text-[11px] uppercase tracking-wider px-2 py-0.5 rounded-full border border-neon-pink/40 text-neon-pink">
+                          <button
+                            className="text-[11px] uppercase tracking-wider px-2 py-0.5 rounded-full border border-neon-pink/40 text-neon-pink hover:bg-neon-pink/10 hover:border-neon-pink transition-all"
+                            title="Schedule this workout"
+                            onClick={(e) => scheduleFromLabel(e, g)}
+                          >
                             {g.unscheduled === g.clientCount ? 'Not scheduled' : `${g.unscheduled} not scheduled`}
-                          </span>
+                          </button>
                         )}
                       </div>
                       <div className="text-white/40 text-sm mt-1">
@@ -234,14 +318,24 @@ export default function TrainerWorkouts() {
                             >
                               {clientName[a.clientId] || 'Unknown client'}
                             </Link>
-                            {a.dates.length === 0 ? (
-                              <span className="text-neon-pink/80 text-xs">Not scheduled</span>
-                            ) : (
-                              <span className="text-white/40 text-xs">
-                                {a.dates.length} date{a.dates.length !== 1 && 's'}
-                                {next ? ` · next ${fmtDate(next)}` : ` · last ${fmtDate(a.dates[a.dates.length - 1])}`}
-                              </span>
-                            )}
+                            <button
+                              className={`text-xs underline underline-offset-2 transition-colors ${
+                                a.dates.length === 0
+                                  ? 'text-neon-pink/80 hover:text-neon-pink'
+                                  : 'text-white/40 hover:text-white'
+                              }`}
+                              title="Open the calendar for this client"
+                              onClick={() => openSchedule(g, a)}
+                            >
+                              {a.dates.length === 0 ? (
+                                'Not scheduled — add dates'
+                              ) : (
+                                <>
+                                  {a.dates.length} date{a.dates.length !== 1 && 's'}
+                                  {next ? ` · next ${fmtDate(next)}` : ` · last ${fmtDate(a.dates[a.dates.length - 1])}`}
+                                </>
+                              )}
+                            </button>
                           </div>
                         );
                       })}
@@ -253,6 +347,16 @@ export default function TrainerWorkouts() {
           )}
         </div>
       </div>
+
+      {scheduling && (
+        <ScheduleModal
+          workoutTitle={scheduling.title}
+          clientName={scheduling.clientName}
+          initialDates={scheduling.dates}
+          onSubmit={saveSchedule}
+          onClose={() => setScheduling(null)}
+        />
+      )}
     </Shell>
   );
 }
