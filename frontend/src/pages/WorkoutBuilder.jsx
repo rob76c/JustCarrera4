@@ -11,6 +11,18 @@ const newUid = () =>
 
 const thumbOf = (ex) => ex?.gifUrls?.['360p'] || ex?.imageUrls?.['360p'] || null;
 
+/* Catalog entries imported without media fall back to an initial tile. */
+function Thumb({ src, name, className }) {
+  if (src) {
+    return <img src={src} alt={name} className={`${className} object-cover bg-graphite`} draggable={false} loading="lazy" />;
+  }
+  return (
+    <div className={`${className} bg-graphite flex items-center justify-center text-white/25 font-bold uppercase select-none`}>
+      {name?.[0] || '?'}
+    </div>
+  );
+}
+
 // Per-set row. Rows are prefilled from the exercise-level goals and can be
 // fine-tuned individually once the card is expanded.
 const rowFrom = (it) => ({ reps: it.reps, weight: it.weight, time: it.timeSeconds, rest: it.rest });
@@ -415,14 +427,7 @@ export default function WorkoutBuilder() {
                           title={it.expanded ? 'Collapse sets' : 'Click to edit each set'}
                           onClick={() => updateItem(it.uid, { expanded: !it.expanded })}
                         >
-                          {it.thumb && (
-                            <img
-                              src={it.thumb}
-                              alt={it.name}
-                              className="w-14 h-14 rounded-xl object-cover bg-graphite shrink-0"
-                              draggable={false}
-                            />
-                          )}
+                          <Thumb src={it.thumb} name={it.name} className="w-14 h-14 rounded-xl shrink-0" />
                           <div className="flex-1 min-w-0">
                             <div className="text-white font-semibold capitalize truncate group-hover:text-neon-amber transition-colors">
                               {it.name}
@@ -580,15 +585,7 @@ export default function WorkoutBuilder() {
                 onDragStart={(e) => startCatalogDrag(e, ex)}
                 onDragEnd={clearDrag}
               >
-                {thumbOf(ex) && (
-                  <img
-                    src={thumbOf(ex)}
-                    alt={ex.name}
-                    className="w-12 h-12 rounded-lg object-cover bg-void shrink-0"
-                    draggable={false}
-                    loading="lazy"
-                  />
-                )}
+                <Thumb src={thumbOf(ex)} name={ex.name} className="w-12 h-12 rounded-lg shrink-0" />
                 <div className="flex-1 min-w-0">
                   <div className="text-white text-sm font-medium capitalize truncate">{ex.name}</div>
                   <div className="text-white/30 text-xs capitalize truncate">
