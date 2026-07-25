@@ -4,7 +4,7 @@ from typing import Literal
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy import or_
-from sqlalchemy.orm import Session, joinedload
+from sqlalchemy.orm import Session, joinedload, selectinload
 
 from ..core.security import get_current_user, require_trainer
 from ..database import get_db
@@ -51,6 +51,7 @@ def _serialize(w: Workout) -> dict:
         "created_by_trainer_id": str(w.created_by_trainer_id),
         "assigned_to_client_id": str(w.assigned_to_client_id) if w.assigned_to_client_id else None,
         "phase_id": str(w.phase_id) if w.phase_id else None,
+        "scheduled_dates": [s.scheduled_date.isoformat() for s in w.scheduled],
         "created_at": w.created_at.isoformat() if w.created_at else None,
         "exercises": [
             {
@@ -86,7 +87,7 @@ def _visible_workout(db: Session, workout_id: str, user: User) -> Workout:
     clients see what is assigned to them."""
     w = (
         db.query(Workout)
-        .options(joinedload(Workout.exercises).joinedload(Exercise.sets))
+        .options(joinedload(Workout.exercises).joinedload(Exercise.sets), selectinload(Workout.scheduled))
         .filter(Workout.id == uuid.UUID(workout_id))
         .filter(or_(Workout.created_by_trainer_id == user.id, Workout.assigned_to_client_id == user.id))
         .first()
@@ -98,7 +99,10 @@ def _visible_workout(db: Session, workout_id: str, user: User) -> Workout:
 
 @router.get("")
 def list_workouts(user: User = Depends(get_current_user), db: Session = Depends(get_db)):
-    q = db.query(Workout).options(joinedload(Workout.exercises).joinedload(Exercise.sets))
+    q = db.query(Workout).options(
+        joinedload(Workout.exercises).joinedload(Exercise.sets),
+        selectinload(Workout.scheduled),
+    )
     if user.role == "trainer":
         q = q.filter(Workout.created_by_trainer_id == user.id)
     else:

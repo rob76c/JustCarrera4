@@ -156,6 +156,10 @@ class Workout(Base):
         "Exercise", back_populates="workout",
         order_by="Exercise.sequence_order", cascade="all, delete-orphan",
     )
+    scheduled = relationship(
+        "ScheduledWorkout", order_by="ScheduledWorkout.scheduled_date",
+        cascade="all, delete-orphan",
+    )
 
 
 class Exercise(Base):

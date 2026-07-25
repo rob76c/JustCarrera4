@@ -5,17 +5,35 @@ import Shell from '../components/Shell';
 import { SleekSpinner } from '../components/ui';
 import { useAuth } from '../context/AuthContext';
 
+const fmtDate = (iso) =>
+  new Date(iso.length === 10 ? `${iso}T00:00:00` : iso)
+    .toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+
+const todayIso = () => {
+  const n = new Date();
+  return `${n.getFullYear()}-${String(n.getMonth() + 1).padStart(2, '0')}-${String(n.getDate()).padStart(2, '0')}`;
+};
+
 export default function TrainerWorkouts() {
   const { user } = useAuth();
   const [workouts, setWorkouts] = useState(null);
+  const [clients, setClients] = useState([]);
+  const [clientFilter, setClientFilter] = useState('all'); // 'all' | 'unassigned' | client id
+  const [clientQuery, setClientQuery] = useState('');
+  const [expanded, setExpanded] = useState(null); // group key with its client list open
 
   useEffect(() => {
     api.get('/workouts').then(setWorkouts).catch(() => setWorkouts([]));
+    api.get('/users/clients').then(setClients).catch(() => {});
   }, []);
 
+  const clientName = useMemo(
+    () => Object.fromEntries(clients.map((c) => [c.id, c.name])),
+    [clients]
+  );
+
   // One row per distinct workout (grouped by title): per-client copies made
-  // when assigning collapse into the original, tagged with how many
-  // clients it's assigned to.
+  // when assigning collapse into the original.
   const groups = useMemo(() => {
     if (!workouts) return null;
     const map = new Map();
@@ -27,21 +45,55 @@ export default function TrainerWorkouts() {
     return [...map.values()]
       .map((group) => {
         const oldestFirst = [...group].sort((a, b) => (a.created_at || '').localeCompare(b.created_at || ''));
+        // One entry per client this workout is assigned to, with its schedule.
+        const byClient = new Map();
+        for (const w of group) {
+          if (!w.assigned_to_client_id) continue;
+          const prev = byClient.get(w.assigned_to_client_id);
+          const dates = [...(w.scheduled_dates || [])].sort();
+          if (prev) {
+            prev.dates = [...new Set([...prev.dates, ...dates])].sort();
+            prev.workoutIds.push(w.id);
+          } else {
+            byClient.set(w.assigned_to_client_id, {
+              clientId: w.assigned_to_client_id,
+              dates,
+              workoutIds: [w.id],
+            });
+          }
+        }
+        const assignments = [...byClient.values()];
         return {
+          key: group[0].title.trim().toLowerCase(),
           rep: group.find((w) => !w.assigned_to_client_id) || oldestFirst[0],
           createdAt: oldestFirst[0]?.created_at, // when the workout was first built
-          clientCount: new Set(group.map((w) => w.assigned_to_client_id).filter(Boolean)).size,
+          assignments,
+          clientCount: assignments.length,
+          unscheduled: assignments.filter((a) => a.dates.length === 0).length,
           ids: group.map((w) => w.id),
         };
       })
       .sort((a, b) => (b.createdAt || '').localeCompare(a.createdAt || ''));
   }, [workouts]);
 
+  const visibleClients = useMemo(() => {
+    const q = clientQuery.trim().toLowerCase();
+    if (!q) return clients;
+    return clients.filter((c) => `${c.name} ${c.username}`.toLowerCase().includes(q));
+  }, [clients, clientQuery]);
+
   if (user?.role !== 'trainer') return <Navigate to="/dashboard" replace />;
   if (!groups) return <SleekSpinner />;
 
+  const filtered = groups.filter((g) => {
+    if (clientFilter === 'all') return true;
+    if (clientFilter === 'unassigned') return g.clientCount === 0;
+    return g.assignments.some((a) => a.clientId === clientFilter);
+  });
+
   const remove = async (e, g) => {
     e.preventDefault();
+    e.stopPropagation();
     const msg = g.clientCount > 0
       ? `Delete “${g.rep.title}”? It is assigned to ${g.clientCount} client${g.clientCount !== 1 ? 's' : ''} — their copies and schedules will be removed too.`
       : `Delete “${g.rep.title}”?`;
@@ -55,6 +107,27 @@ export default function TrainerWorkouts() {
     }
   };
 
+  const toggleAssigned = (e, key) => {
+    e.preventDefault();
+    e.stopPropagation();
+    setExpanded(expanded === key ? null : key);
+  };
+
+  const filterButton = (value, label, count) => (
+    <button
+      key={value}
+      className={`w-full text-left px-3 py-2 rounded-xl text-sm transition-all duration-200 flex items-center justify-between gap-2 ${
+        clientFilter === value ? 'bg-white/10 text-white' : 'text-white/50 hover:text-white hover:bg-white/5'
+      }`}
+      onClick={() => setClientFilter(value)}
+    >
+      <span className="truncate">{label}</span>
+      <span className="text-white/25 text-xs shrink-0">{count}</span>
+    </button>
+  );
+
+  const today = todayIso();
+
   return (
     <Shell>
       <div className="flex items-center justify-between mb-10">
@@ -65,46 +138,121 @@ export default function TrainerWorkouts() {
         <Link to="/workouts/new" className="btn-primary">+ Build workout</Link>
       </div>
 
-      {groups.length === 0 ? (
-        <div className="card p-14 text-center">
-          <p className="text-white/30 mb-6">No workouts yet. Drag, drop, done — build your first program.</p>
-          <Link to="/workouts/new" className="btn-primary">Build your first workout</Link>
-        </div>
-      ) : (
-        <div className="space-y-3">
-          {groups.map((g) => (
-            <Link key={g.rep.id} to={`/workouts/${g.rep.id}`} className="card-hover p-5 flex items-center justify-between block">
-              <div>
-                <div className="text-white font-semibold">{g.rep.title}</div>
-                <div className="text-white/40 text-sm mt-1">
-                  {g.rep.exercises.length} exercise{g.rep.exercises.length !== 1 && 's'}
-                  {g.clientCount > 0 ? (
-                    <>
-                      {' · '}
-                      <span className="text-neon-amber/80">
-                        assigned to {g.clientCount} client{g.clientCount !== 1 && 's'}
-                      </span>
-                    </>
-                  ) : (
-                    ' · unassigned'
+      <div className="grid lg:grid-cols-[260px_1fr] gap-8 items-start">
+        {/* ---------- Left: client filter ---------- */}
+        <aside className="card p-4 lg:sticky lg:top-6">
+          <h2 className="text-white/50 text-xs font-semibold uppercase tracking-wider mb-3 px-1">Filter by client</h2>
+          <input
+            className="input py-2 px-3 text-sm mb-3"
+            placeholder="Search clients…"
+            value={clientQuery}
+            onChange={(e) => setClientQuery(e.target.value)}
+          />
+          <div className="space-y-1 max-h-[55vh] overflow-y-auto pr-1">
+            {filterButton('all', 'All workouts', groups.length)}
+            {filterButton('unassigned', 'Unassigned', groups.filter((g) => g.clientCount === 0).length)}
+            <div className="h-px bg-white/5 my-2" />
+            {visibleClients.length === 0 && (
+              <p className="text-white/25 text-xs px-3 py-3">
+                {clients.length === 0 ? 'No clients yet.' : `No clients match “${clientQuery}”.`}
+              </p>
+            )}
+            {visibleClients.map((c) =>
+              filterButton(c.id, c.name, groups.filter((g) => g.assignments.some((a) => a.clientId === c.id)).length)
+            )}
+          </div>
+        </aside>
+
+        {/* ---------- Right: workout list ---------- */}
+        <div>
+          {filtered.length === 0 ? (
+            <div className="card p-14 text-center">
+              <p className="text-white/30 mb-6">
+                {groups.length === 0
+                  ? 'No workouts yet. Drag, drop, done — build your first program.'
+                  : 'No workouts match this filter.'}
+              </p>
+              {groups.length === 0
+                ? <Link to="/workouts/new" className="btn-primary">Build your first workout</Link>
+                : <button className="btn-ghost" onClick={() => setClientFilter('all')}>Show all workouts</button>}
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {filtered.map((g) => (
+                <div key={g.key}>
+                  <Link to={`/workouts/${g.rep.id}`} className="card-hover p-5 flex items-center justify-between block">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-white font-semibold">{g.rep.title}</span>
+                        {g.unscheduled > 0 && (
+                          <span className="text-[11px] uppercase tracking-wider px-2 py-0.5 rounded-full border border-neon-pink/40 text-neon-pink">
+                            {g.unscheduled === g.clientCount ? 'Not scheduled' : `${g.unscheduled} not scheduled`}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-white/40 text-sm mt-1">
+                        {g.rep.exercises.length} exercise{g.rep.exercises.length !== 1 && 's'}
+                        {g.clientCount > 0 ? (
+                          <>
+                            {' · '}
+                            <button
+                              className="text-neon-amber/80 hover:text-neon-amber underline underline-offset-2 transition-colors"
+                              title="Show which clients this is assigned to"
+                              onClick={(e) => toggleAssigned(e, g.key)}
+                            >
+                              assigned to {g.clientCount} client{g.clientCount !== 1 && 's'}
+                              {expanded === g.key ? ' ▴' : ' ▾'}
+                            </button>
+                          </>
+                        ) : (
+                          ' · unassigned'
+                        )}
+                        {g.createdAt && ` · ${fmtDate(g.createdAt)}`}
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-4 shrink-0">
+                      <button
+                        className="text-white/20 hover:text-neon-pink transition-colors text-lg"
+                        title="Delete workout"
+                        onClick={(e) => remove(e, g)}
+                      >
+                        ✕
+                      </button>
+                      <span className="text-white/20">→</span>
+                    </div>
+                  </Link>
+
+                  {expanded === g.key && (
+                    <div className="card bg-graphite/60 mt-2 p-4 space-y-2">
+                      {g.assignments.map((a) => {
+                        const next = a.dates.find((d) => d >= today);
+                        return (
+                          <div key={a.clientId} className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                            <Link
+                              to={`/clients/${a.clientId}/program`}
+                              className="text-white hover:text-neon-amber transition-colors"
+                            >
+                              {clientName[a.clientId] || 'Unknown client'}
+                            </Link>
+                            {a.dates.length === 0 ? (
+                              <span className="text-neon-pink/80 text-xs">Not scheduled</span>
+                            ) : (
+                              <span className="text-white/40 text-xs">
+                                {a.dates.length} date{a.dates.length !== 1 && 's'}
+                                {next ? ` · next ${fmtDate(next)}` : ` · last ${fmtDate(a.dates[a.dates.length - 1])}`}
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
+                    </div>
                   )}
-                  {g.createdAt && ` · ${new Date(g.createdAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}`}
                 </div>
-              </div>
-              <div className="flex items-center gap-4">
-                <button
-                  className="text-white/20 hover:text-neon-pink transition-colors text-lg"
-                  title="Delete workout"
-                  onClick={(e) => remove(e, g)}
-                >
-                  ✕
-                </button>
-                <span className="text-white/20">→</span>
-              </div>
-            </Link>
-          ))}
+              ))}
+            </div>
+          )}
         </div>
-      )}
+      </div>
     </Shell>
   );
 }
