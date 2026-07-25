@@ -34,18 +34,22 @@ by `convert_exercises_dataset.py`. That dataset is MIT licensed:
 > OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 > SOFTWARE.
 
-### Media was deliberately not imported
+### Media
 
-The dataset's thumbnails and GIFs are **© Gym visual (https://gymvisual.com/)**,
-redistributed in that repository under a separate written permission granted to
-its author. Reuse in another project is governed by Gym visual's terms
-(https://gymvisual.com/content/3-terms-and-conditions-of-use), so imported rows
-carry empty `imageUrls` / `gifUrls` and the UI shows a placeholder tile instead.
+The 180x180 thumbnails and animation GIFs are bundled in
+`frontend/public/exercise-media/` and served by the frontend, so catalog entries
+store app-relative paths (`/exercise-media/images/...`). `attach_exercise_media.py`
+fills those paths in, matching on the media id — the part of `exerciseId` after
+`edb_` (e.g. `edb_2gPfomN` -> `2gPfomN`).
 
-To add imagery later, either license it from Gym visual (the media id is the
-part of `exerciseId` after `edb_`, e.g. `edb_2gPfomN` -> `2gPfomN`, matching the
-dataset's `images/<id>-<media_id>.jpg`) or self-host your own images and fill in
-the media fields.
+This media originates from Gym visual (https://gymvisual.com/): the upstream
+dataset ships it with an `attribution` field reading
+**"© Gym visual — https://gymvisual.com/"** on every record, and its NOTICE
+described it as redistributed under a separate written permission granted to
+that dataset's author, at 180x180 only and with the attribution kept intact. The
+copy imported here (`~/Documents/noLicense/exercises-dataset`) was supplied
+without those licence files. Confirm your own rights to redistribute it, and
+display the attribution wherever the media is shown.
 
 ### Fields not present in the source
 
@@ -54,3 +58,5 @@ the media fields.
 - `overview` — generated from the record's own equipment, target and secondary
   muscles.
 - `exerciseTypes` — `cardio` for cardio body parts, otherwise `strength`.
+- Media resolutions — only 180x180 exists, so all four size keys point at the
+  same file.

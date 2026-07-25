@@ -9,7 +9,10 @@ const newUid = () =>
     ? crypto.randomUUID()
     : Math.random().toString(36).slice(2);
 
+// Animated preview for the handful of exercises in the workout being built…
 const thumbOf = (ex) => ex?.gifUrls?.['360p'] || ex?.imageUrls?.['360p'] || null;
+// …and the still frame for the long, scrollable library list.
+const stillOf = (ex) => ex?.imageUrls?.['360p'] || ex?.gifUrls?.['360p'] || null;
 
 /* Catalog entries imported without media fall back to an initial tile. */
 function Thumb({ src, name, className }) {
@@ -585,7 +588,7 @@ export default function WorkoutBuilder() {
                 onDragStart={(e) => startCatalogDrag(e, ex)}
                 onDragEnd={clearDrag}
               >
-                <Thumb src={thumbOf(ex)} name={ex.name} className="w-12 h-12 rounded-lg shrink-0" />
+                <Thumb src={stillOf(ex)} name={ex.name} className="w-12 h-12 rounded-lg shrink-0" />
                 <div className="flex-1 min-w-0">
                   <div className="text-white text-sm font-medium capitalize truncate">{ex.name}</div>
                   <div className="text-white/30 text-xs capitalize truncate">

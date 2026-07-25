@@ -15,11 +15,17 @@ DATA_FILE = Path(__file__).with_name("exercise_catalog.json")
 
 
 def seed_exercise_catalog(db: Session):
-    existing = {row[0] for row in db.query(ExerciseCatalog.id).all()}
+    existing = {row.id: row for row in db.query(ExerciseCatalog).all()}
     data = json.loads(DATA_FILE.read_text(encoding="utf-8"))
 
     for ex in data:
         if ex["exerciseId"] in existing:
+            # Rows seeded before the media was available get it backfilled.
+            row = existing[ex["exerciseId"]]
+            if not row.image_urls and ex.get("imageUrls"):
+                row.image_urls = ex["imageUrls"]
+            if not row.gif_urls and ex.get("gifUrls"):
+                row.gif_urls = ex["gifUrls"]
             continue
         db.add(ExerciseCatalog(
             id=ex["exerciseId"],
