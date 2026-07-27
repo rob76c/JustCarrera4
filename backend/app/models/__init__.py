@@ -99,6 +99,13 @@ class ExerciseCatalog(Base):
     instructions = Column(JSONB, default=list)
     related_exercise_ids = Column(JSONB, default=list)
 
+    # Trainer-created exercises: media is generated in batches after creation.
+    is_custom = Column(Boolean, default=False, nullable=False)
+    created_by_trainer_id = Column(UUID(as_uuid=True), nullable=True)
+    # 'none' (seeded rows) | 'pending' | 'generating' | 'ready' | 'failed'
+    media_status = Column(String, default="none", nullable=False)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
 
 class TrainingProgram(Base):
     """One per client — the folder holding their training phases."""

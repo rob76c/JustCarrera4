@@ -42,6 +42,10 @@ def apply_schema_upgrades():
         "ALTER TABLE client_profiles ADD COLUMN IF NOT EXISTS meal_workflow VARCHAR DEFAULT 'manual'",
         "ALTER TABLE client_profiles ADD COLUMN IF NOT EXISTS trial_status VARCHAR DEFAULT 'active'",
         "ALTER TABLE workouts ADD COLUMN IF NOT EXISTS phase_id UUID",
+        "ALTER TABLE exercise_catalog ADD COLUMN IF NOT EXISTS is_custom BOOLEAN NOT NULL DEFAULT FALSE",
+        "ALTER TABLE exercise_catalog ADD COLUMN IF NOT EXISTS created_by_trainer_id UUID",
+        "ALTER TABLE exercise_catalog ADD COLUMN IF NOT EXISTS media_status VARCHAR NOT NULL DEFAULT 'none'",
+        "ALTER TABLE exercise_catalog ADD COLUMN IF NOT EXISTS created_at TIMESTAMPTZ DEFAULT NOW()",
     ]
     with engine.connect() as conn:
         for stmt in statements:
