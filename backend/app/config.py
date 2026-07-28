@@ -35,7 +35,6 @@ class Settings(BaseSettings):
     # Media generation kicks off once this many exercises are waiting, and
     # runs that many at a time.
     EXERCISE_MEDIA_BATCH_SIZE: int = 10
-    EXERCISE_GIF_FRAMES: int = 3
 
     # --- AWS S3 (generated media lives here so it survives redeploys) ---
     AWS_ACCESS_KEY_ID: str = ""

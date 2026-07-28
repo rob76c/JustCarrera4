@@ -3,11 +3,10 @@
 Exercises created by trainers land in the catalog with media_status='pending'.
 Once EXERCISE_MEDIA_BATCH_SIZE of them are waiting, they are processed in
 batches of that size: Gemini generates artwork in the style of the bundled
-reference media, the results are uploaded to S3, and the public URLs are
-written back to image_urls / gif_urls.
+reference media, the result is uploaded to S3, and the public URL is written
+back to image_urls.
 
-Gemini's image models return still images, so the animated GIF is assembled
-locally from several generated frames (start / middle / end of the movement).
+Only the still image is generated for now; gif_urls is left empty.
 """
 import logging
 from io import BytesIO
@@ -25,12 +24,9 @@ REFERENCE_IMAGE = REFERENCE_DIR / "style-reference.jpg"
 REFERENCE_GIF = REFERENCE_DIR / "style-reference.gif"
 
 # The prompt the trainer's exercise name is dropped into.
-PROMPT = "Find me an image and gif of `{name}` that is like this style attached"
-# Extra framing per GIF frame so the assembled animation reads as a movement.
-FRAME_PHASES = ["the starting position", "the mid-point of the movement", "the end position"]
+PROMPT = "Find me an image of `{name}` that is like this style attached"
 
-SIZE = (180, 180)  # matches the bundled catalog media
-FRAME_DURATION_MS = 600
+EXTENSIONS = {"image/jpeg": "jpg", "image/png": "png", "image/webp": "webp"}
 
 
 class MediaGenerationError(RuntimeError):
@@ -56,7 +52,8 @@ def _reference_parts():
     return parts
 
 
-def _generate_image(client, prompt: str, reference) -> bytes:
+def _generate_image(client, prompt: str, reference) -> tuple[bytes, str]:
+    """Returns the generated image bytes and their mime type."""
     resp = client.models.generate_content(
         model=settings.GEMINI_IMAGE_MODEL,
         contents=[prompt, *reference],
@@ -65,24 +62,8 @@ def _generate_image(client, prompt: str, reference) -> bytes:
         for part in candidate.content.parts or []:
             data = getattr(part, "inline_data", None)
             if data and data.data:
-                return data.data
+                return data.data, (data.mime_type or "image/png")
     raise MediaGenerationError("Gemini returned no image data")
-
-
-def _to_frame(raw: bytes):
-    from PIL import Image
-
-    with Image.open(BytesIO(raw)) as im:
-        return im.convert("RGB").resize(SIZE)
-
-
-def _assemble_gif(frames) -> bytes:
-    buf = BytesIO()
-    frames[0].save(
-        buf, format="GIF", save_all=True, append_images=frames[1:],
-        duration=FRAME_DURATION_MS, loop=0, optimize=True,
-    )
-    return buf.getvalue()
 
 
 def _upload(key: str, data: bytes, content_type: str) -> str:
@@ -107,22 +88,11 @@ def _sizes(url: str) -> dict:
 
 
 def generate_for_exercise(client, exercise: ExerciseCatalog) -> None:
-    reference = _reference_parts()
-    prompt = PROMPT.format(name=exercise.name)
+    """Generate the still image. GIFs are left for a later pass."""
+    raw, mime = _generate_image(client, PROMPT.format(name=exercise.name), _reference_parts())
+    url = _upload(f"{exercise.id}.{EXTENSIONS.get(mime, 'png')}", raw, mime)
 
-    still_raw = _generate_image(client, prompt, reference)
-    frames = [_to_frame(still_raw)]
-    for phase in FRAME_PHASES[: max(1, settings.EXERCISE_GIF_FRAMES) - 1]:
-        frames.append(_to_frame(_generate_image(client, f"{prompt}. Show {phase}.", reference)))
-
-    still_buf = BytesIO()
-    frames[0].save(still_buf, format="JPEG", quality=88)
-
-    image_url = _upload(f"{exercise.id}.jpg", still_buf.getvalue(), "image/jpeg")
-    gif_url = _upload(f"{exercise.id}.gif", _assemble_gif(frames), "image/gif")
-
-    exercise.image_urls = _sizes(image_url)
-    exercise.gif_urls = _sizes(gif_url)
+    exercise.image_urls = _sizes(url)
     exercise.media_status = "ready"
 
 
