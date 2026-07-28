@@ -132,7 +132,7 @@ def add_workout_to_phase(
     src = (
         db.query(Workout)
         .options(joinedload(Workout.exercises).joinedload(Exercise.sets))
-        .filter(Workout.id == wid)
+        .filter(Workout.id == wid, Workout.deleted_at.is_(None))
         .first()
     )
     if not src or src.created_by_trainer_id != user.id:
@@ -189,7 +189,7 @@ def set_workout_schedule(
     db: Session = Depends(get_db),
 ):
     """Replace the set of days this workout is scheduled on."""
-    w = db.query(Workout).filter(Workout.id == uuid.UUID(workout_id)).first()
+    w = db.query(Workout).filter(Workout.id == uuid.UUID(workout_id), Workout.deleted_at.is_(None)).first()
     if not w or w.created_by_trainer_id != user.id:
         raise HTTPException(status_code=404, detail="Workout not found")
     if not w.assigned_to_client_id:

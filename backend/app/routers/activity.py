@@ -23,7 +23,11 @@ def feed(user: User = Depends(require_trainer), db: Session = Depends(get_db)):
     # Workouts this trainer assigned to clients.
     assigned = (
         db.query(Workout)
-        .filter(Workout.created_by_trainer_id == user.id, Workout.assigned_to_client_id.isnot(None))
+        .filter(
+            Workout.created_by_trainer_id == user.id,
+            Workout.assigned_to_client_id.isnot(None),
+            Workout.deleted_at.is_(None),
+        )
         .all()
     )
     for w in assigned:

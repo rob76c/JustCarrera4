@@ -74,7 +74,7 @@ def summary(
     if user.role == "trainer":
         workouts = (
             db.query(Workout)
-            .filter(Workout.created_by_trainer_id == user.id)
+            .filter(Workout.created_by_trainer_id == user.id, Workout.deleted_at.is_(None))
             .order_by(Workout.created_at.desc())
             .all()
         )

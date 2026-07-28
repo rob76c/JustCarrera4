@@ -157,6 +157,9 @@ class Workout(Base):
     assigned_to_client_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=True)
     # Plain UUID (no FK) so the startup migration stays a simple ADD COLUMN.
     phase_id = Column(UUID(as_uuid=True), nullable=True)
+    # Soft delete: hides the workout from the trainer, while clients keep their
+    # history (logged sets reference it and stay readable).
+    deleted_at = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime(timezone=True), default=utcnow)
 
     exercises = relationship(
@@ -205,6 +208,29 @@ class Set(Base):
     logged_weight = Column(Float, nullable=True)
 
     exercise = relationship("Exercise", back_populates="sets")
+
+
+class ExerciseSetLog(Base):
+    """What a client actually lifted, recorded per exercise rather than against
+    the trainer's prescription rows.
+
+    Keyed by exercise identity (catalog id, else the lowercased name) so the
+    log survives a trainer rebuilding the workout's exercises, and snapshots
+    the names so it stays readable if the workout is deleted.
+    """
+    __tablename__ = "exercise_set_logs"
+    __table_args__ = (UniqueConstraint("client_id", "workout_id", "exercise_key", "set_number"),)
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    client_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True)
+    workout_id = Column(UUID(as_uuid=True), ForeignKey("workouts.id", ondelete="SET NULL"), nullable=True, index=True)
+    workout_title = Column(String, nullable=True)   # snapshot
+    exercise_key = Column(String, nullable=False, index=True)
+    exercise_name = Column(String, nullable=False)  # snapshot
+    set_number = Column(Integer, nullable=False)
+    logged_reps = Column(Integer, nullable=True)
+    logged_weight = Column(Float, nullable=True)
+    logged_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
 
 class Location(Base):
