@@ -29,6 +29,21 @@ class Settings(BaseSettings):
     GOOGLE_MAPS_API_KEY: str = ""
     YOUTUBE_API_KEY: str = ""
 
+    # --- Gemini (media for trainer-created exercises) ---
+    GEMINI_API_KEY: str = ""
+    GEMINI_IMAGE_MODEL: str = "gemini-2.5-flash-image"
+    # Media generation kicks off once this many exercises are waiting, and
+    # runs that many at a time.
+    EXERCISE_MEDIA_BATCH_SIZE: int = 10
+
+    # --- AWS S3 (generated media lives here so it survives redeploys) ---
+    AWS_ACCESS_KEY_ID: str = ""
+    AWS_SECRET_ACCESS_KEY: str = ""
+    AWS_REGION: str = "us-east-1"
+    S3_BUCKET: str = ""
+    S3_KEY_PREFIX: str = "exercise-media"
+    S3_PUBLIC_BASE_URL: str = ""  # optional CDN/custom domain in front of the bucket
+
     # --- Rate limits (token bucket) ---
     AI_GENERATION_DAILY_LIMIT: int = 5
     VISION_SCAN_DAILY_LIMIT: int = 5

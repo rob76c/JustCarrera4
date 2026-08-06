@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session, joinedload
 
 from ..core.security import get_current_user, require_trainer
 from ..database import get_db
-from ..models import ClientProfile, Exercise, Friendship, User, Workout, WorkoutLog
+from ..models import ClientProfile, Exercise, ExerciseSetLog, Friendship, User, Workout, WorkoutLog
 
 router = APIRouter(prefix="/users", tags=["users"])
 
@@ -42,7 +42,7 @@ def client_summary(client_id: str, _: User = Depends(require_trainer), db: Sessi
     # assigned them a workout most recently.
     last_assigned = (
         db.query(Workout)
-        .filter(Workout.assigned_to_client_id == client.id)
+        .filter(Workout.assigned_to_client_id == client.id, Workout.deleted_at.is_(None))
         .order_by(Workout.created_at.desc())
         .first()
     )
@@ -56,13 +56,22 @@ def client_summary(client_id: str, _: User = Depends(require_trainer), db: Sessi
     assigned = (
         db.query(Workout)
         .options(joinedload(Workout.exercises).joinedload(Exercise.sets))
-        .filter(Workout.assigned_to_client_id == client.id)
+        .filter(Workout.assigned_to_client_id == client.id, Workout.deleted_at.is_(None))
         .all()
     )
-    all_sets = [s for w in assigned for e in w.exercises for s in e.sets]
-    completed_sets = sum(
-        1 for s in all_sets if s.logged_reps is not None or s.logged_weight is not None
-    )
+    prescribed = {
+        (w.id, e.catalog_exercise_id or (e.name or "").strip().lower(), s.set_number)
+        for w in assigned for e in w.exercises for s in e.sets
+    }
+    logged = {
+        (l.workout_id, l.exercise_key, l.set_number)
+        for l in db.query(ExerciseSetLog).filter(
+            ExerciseSetLog.client_id == client.id,
+            or_(ExerciseSetLog.logged_reps.isnot(None), ExerciseSetLog.logged_weight.isnot(None)),
+        )
+    }
+    all_sets = prescribed
+    completed_sets = len(prescribed & logged)
 
     age = None
     dob = profile.date_of_birth if profile else None
