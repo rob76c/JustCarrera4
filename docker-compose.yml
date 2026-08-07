@@ -7,6 +7,11 @@ services:
       POSTGRES_DB: justcarrera
     volumes:
       - pgdata:/var/lib/postgresql/data
+    ports:
+      # Loopback only — reachable by local DB tools, not from the network.
+      # Host port 55432 because a native Postgres already owns 5432 on this
+      # machine; change back to "127.0.0.1:5432:5432" if that one is stopped.
+      - "127.0.0.1:55432:5432"
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U justcarrera"]
       interval: 5s

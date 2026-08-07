@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime, timezone
 
 from sqlalchemy import (
-    Boolean, Column, DateTime, Enum, Float, ForeignKey, Integer,
+    Boolean, Column, Date, DateTime, Enum, Float, ForeignKey, Integer,
     String, Text, UniqueConstraint,
 )
 from sqlalchemy.dialects.postgresql import UUID, JSONB
@@ -99,6 +99,54 @@ class ExerciseCatalog(Base):
     instructions = Column(JSONB, default=list)
     related_exercise_ids = Column(JSONB, default=list)
 
+    # Trainer-created exercises: media is generated in batches after creation.
+    is_custom = Column(Boolean, default=False, nullable=False)
+    created_by_trainer_id = Column(UUID(as_uuid=True), nullable=True)
+    # 'none' (seeded rows) | 'pending' | 'generating' | 'ready' | 'failed'
+    media_status = Column(String, default="none", nullable=False)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+
+class TrainingProgram(Base):
+    """One per client — the folder holding their training phases."""
+    __tablename__ = "training_programs"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    client_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), unique=True, nullable=False)
+    name = Column(String, nullable=False)  # defaults to "<client name> Program"
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+    phases = relationship(
+        "ProgramPhase", back_populates="program",
+        order_by="ProgramPhase.sequence_order", cascade="all, delete-orphan",
+    )
+
+
+class ProgramPhase(Base):
+    """A 'file' inside the program folder, e.g. 'Week 1-4'."""
+    __tablename__ = "program_phases"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    program_id = Column(UUID(as_uuid=True), ForeignKey("training_programs.id"), nullable=False)
+    sequence_order = Column(Integer, nullable=False)
+    name = Column(String, nullable=False)
+    weeks = Column(Integer, nullable=False, default=4)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
+    program = relationship("TrainingProgram", back_populates="phases")
+
+
+class ScheduledWorkout(Base):
+    """A workout put on the client's calendar for a specific day."""
+    __tablename__ = "scheduled_workouts"
+    __table_args__ = (UniqueConstraint("workout_id", "scheduled_date"),)
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    workout_id = Column(UUID(as_uuid=True), ForeignKey("workouts.id", ondelete="CASCADE"), nullable=False, index=True)
+    client_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True)
+    scheduled_date = Column(Date, nullable=False)
+    created_at = Column(DateTime(timezone=True), default=utcnow)
+
 
 class Workout(Base):
     __tablename__ = "workouts"
@@ -107,11 +155,20 @@ class Workout(Base):
     title = Column(String, nullable=False)
     created_by_trainer_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False)
     assigned_to_client_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=True)
+    # Plain UUID (no FK) so the startup migration stays a simple ADD COLUMN.
+    phase_id = Column(UUID(as_uuid=True), nullable=True)
+    # Soft delete: hides the workout from the trainer, while clients keep their
+    # history (logged sets reference it and stay readable).
+    deleted_at = Column(DateTime(timezone=True), nullable=True)
     created_at = Column(DateTime(timezone=True), default=utcnow)
 
     exercises = relationship(
         "Exercise", back_populates="workout",
         order_by="Exercise.sequence_order", cascade="all, delete-orphan",
+    )
+    scheduled = relationship(
+        "ScheduledWorkout", order_by="ScheduledWorkout.scheduled_date",
+        cascade="all, delete-orphan",
     )
 
 
@@ -151,6 +208,29 @@ class Set(Base):
     logged_weight = Column(Float, nullable=True)
 
     exercise = relationship("Exercise", back_populates="sets")
+
+
+class ExerciseSetLog(Base):
+    """What a client actually lifted, recorded per exercise rather than against
+    the trainer's prescription rows.
+
+    Keyed by exercise identity (catalog id, else the lowercased name) so the
+    log survives a trainer rebuilding the workout's exercises, and snapshots
+    the names so it stays readable if the workout is deleted.
+    """
+    __tablename__ = "exercise_set_logs"
+    __table_args__ = (UniqueConstraint("client_id", "workout_id", "exercise_key", "set_number"),)
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    client_id = Column(UUID(as_uuid=True), ForeignKey("users.id"), nullable=False, index=True)
+    workout_id = Column(UUID(as_uuid=True), ForeignKey("workouts.id", ondelete="SET NULL"), nullable=True, index=True)
+    workout_title = Column(String, nullable=True)   # snapshot
+    exercise_key = Column(String, nullable=False, index=True)
+    exercise_name = Column(String, nullable=False)  # snapshot
+    set_number = Column(Integer, nullable=False)
+    logged_reps = Column(Integer, nullable=True)
+    logged_weight = Column(Float, nullable=True)
+    logged_at = Column(DateTime(timezone=True), default=utcnow, onupdate=utcnow)
 
 
 class Location(Base):

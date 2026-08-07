@@ -4,13 +4,68 @@ import { api } from '../api/client';
 import Shell from '../components/Shell';
 import { useAuth } from '../context/AuthContext';
 
+const fmtWhen = (iso) => {
+  if (!iso) return '';
+  const d = new Date(iso);
+  return `${d.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })} · ${d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' })}`;
+};
+
+const prettyGoal = (g) => String(g).replaceAll('_', ' ');
+
+function FeedItem({ e }) {
+  let icon, iconCls, body;
+  if (e.type === 'workout_completed') {
+    icon = '✓';
+    iconCls = 'text-neon-amber';
+    body = (
+      <>
+        <span className="text-white font-medium">{e.client_name}</span> completed “{e.workout_title}”
+      </>
+    );
+  } else if (e.type === 'workout_assigned') {
+    icon = '▦';
+    iconCls = 'text-neon-pink/80';
+    body = (
+      <>
+        <span className="text-white font-medium">{e.client_name}</span> was assigned “{e.workout_title}”
+      </>
+    );
+  } else {
+    // goals_set
+    icon = '★';
+    iconCls = 'text-white/50';
+    body = (
+      <>
+        <span className="text-white font-medium">{e.client_name}</span> set goals:{' '}
+        <span className="capitalize">{(e.goals || []).map(prettyGoal).join(', ')}</span>
+      </>
+    );
+  }
+
+  const inner = (
+    <div className="flex items-start gap-3">
+      <span className={`${iconCls} text-lg leading-none pt-0.5`}>{icon}</span>
+      <div className="flex-1 min-w-0">
+        <div className="text-white/70 text-sm">{body}</div>
+        <div className="text-white/30 text-xs mt-1">{fmtWhen(e.at)}</div>
+      </div>
+    </div>
+  );
+
+  return e.workout_id ? (
+    <Link to={`/workouts/${e.workout_id}`} className="card-hover p-4 block">{inner}</Link>
+  ) : (
+    <div className="card p-4">{inner}</div>
+  );
+}
+
 export default function TrainerDashboard() {
   const { user } = useAuth();
-  const [workouts, setWorkouts] = useState([]);
+  const [feed, setFeed] = useState(null);
   const [clients, setClients] = useState([]);
 
   useEffect(() => {
-    api.get('/workouts').then(setWorkouts).catch(() => {});
+    api.get('/activity/feed').then(setFeed).catch(() => setFeed([]));
     api.get('/users/clients').then(setClients).catch(() => {});
   }, []);
 
@@ -26,24 +81,19 @@ export default function TrainerDashboard() {
 
       <div className="grid lg:grid-cols-3 gap-8">
         <section className="lg:col-span-2">
-          <h2 className="text-white/50 text-sm font-semibold uppercase tracking-wider mb-4">Your programs</h2>
-          {workouts.length === 0 ? (
+          <h2 className="text-white/50 text-sm font-semibold uppercase tracking-wider mb-4">Activity feed</h2>
+          {feed === null ? (
+            <div className="card p-10 flex justify-center">
+              <div className="w-8 h-8 rounded-full border-2 border-white/10 border-t-neon-pink animate-spin" />
+            </div>
+          ) : feed.length === 0 ? (
             <div className="card p-10 text-center text-white/30">
-              No workouts yet. Build one manually or let the AI engine draft it.
+              No activity yet. Assign a workout and client updates will land here.
             </div>
           ) : (
             <div className="space-y-3">
-              {workouts.map((w) => (
-                <Link key={w.id} to={`/workouts/${w.id}`} className="card-hover p-5 flex items-center justify-between block">
-                  <div>
-                    <div className="text-white font-semibold">{w.title}</div>
-                    <div className="text-white/40 text-sm mt-1">
-                      {w.exercises.length} exercise{w.exercises.length !== 1 && 's'}
-                      {w.assigned_to_client_id ? ' · assigned' : ' · unassigned'}
-                    </div>
-                  </div>
-                  <span className="text-white/20">→</span>
-                </Link>
+              {feed.map((e, i) => (
+                <FeedItem key={`${e.type}-${e.workout_id || e.client_name}-${e.at}-${i}`} e={e} />
               ))}
             </div>
           )}

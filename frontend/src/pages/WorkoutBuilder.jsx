@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { api } from '../api/client';
 import Shell from '../components/Shell';
 import { Field, SleekSpinner } from '../components/ui';
@@ -9,7 +9,22 @@ const newUid = () =>
     ? crypto.randomUUID()
     : Math.random().toString(36).slice(2);
 
+// Animated preview for the handful of exercises in the workout being built…
 const thumbOf = (ex) => ex?.gifUrls?.['360p'] || ex?.imageUrls?.['360p'] || null;
+// …and the still frame for the long, scrollable library list.
+const stillOf = (ex) => ex?.imageUrls?.['360p'] || ex?.gifUrls?.['360p'] || null;
+
+/* Catalog entries imported without media fall back to an initial tile. */
+function Thumb({ src, name, className }) {
+  if (src) {
+    return <img src={src} alt={name} className={`${className} object-cover bg-graphite`} draggable={false} loading="lazy" />;
+  }
+  return (
+    <div className={`${className} bg-graphite flex items-center justify-center text-white/25 font-bold uppercase select-none`}>
+      {name?.[0] || '?'}
+    </div>
+  );
+}
 
 // Per-set row. Rows are prefilled from the exercise-level goals and can be
 // fine-tuned individually once the card is expanded.
@@ -93,6 +108,100 @@ function ModeToggle({ mode, onChange }) {
   );
 }
 
+/* Trainer-authored exercise. Artwork is generated later, in batches. */
+function NewExerciseModal({ equipment, onCreated, onClose }) {
+  const [name, setName] = useState('');
+  const [equipmentQuery, setEquipmentQuery] = useState('');
+  const [picked, setPicked] = useState(null);
+  const [instructions, setInstructions] = useState('');
+  const [saving, setSaving] = useState(false);
+  const [error, setError] = useState('');
+
+  const matches = useMemo(() => {
+    const q = equipmentQuery.trim().toLowerCase();
+    if (!q || picked === equipmentQuery) return [];
+    return equipment.filter((e) => e.name.toLowerCase().includes(q)).slice(0, 8);
+  }, [equipment, equipmentQuery, picked]);
+
+  const save = async () => {
+    setSaving(true);
+    setError('');
+    try {
+      const r = await api.post('/exercises', {
+        name: name.trim(),
+        equipment: picked || equipmentQuery.trim() || null,
+        instructions,
+      });
+      onCreated(r);
+    } catch (err) {
+      setError(err.message);
+      setSaving(false);
+    }
+  };
+
+  return (
+    <div className="fixed inset-0 bg-black/80 backdrop-blur-sm flex items-center justify-center z-50 p-6" onClick={onClose}>
+      <div className="card p-6 w-full max-w-lg" onClick={(e) => e.stopPropagation()}>
+        <div className="flex items-center justify-between mb-1">
+          <h3 className="text-white font-semibold">Create exercise</h3>
+          <button className="text-white/40 hover:text-white" onClick={onClose}>✕</button>
+        </div>
+        <p className="text-white/40 text-sm mb-5">Adds it to your exercise library.</p>
+
+        <div className="space-y-4">
+          <Field label="Exercise name">
+            <input
+              className="input" autoFocus placeholder="e.g. Landmine half-kneel press"
+              value={name} onChange={(e) => setName(e.target.value)}
+            />
+          </Field>
+
+          <div className="relative">
+            <Field label="Equipment">
+              <input
+                className="input" placeholder="Search equipment…"
+                value={equipmentQuery}
+                onChange={(e) => { setEquipmentQuery(e.target.value); setPicked(null); }}
+              />
+            </Field>
+            {matches.length > 0 && (
+              <div className="absolute z-10 left-0 right-0 mt-1 card bg-graphite p-1 max-h-52 overflow-y-auto">
+                {matches.map((e) => (
+                  <button
+                    key={e.id}
+                    className="w-full text-left px-3 py-2 rounded-lg text-sm text-white/70 hover:text-white hover:bg-white/10 transition-colors"
+                    onClick={() => { setPicked(e.name); setEquipmentQuery(e.name); }}
+                  >
+                    {e.name}
+                    {e.category && <span className="text-white/25 text-xs"> · {e.category}</span>}
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <Field label="Instructions (one step per line)">
+            <textarea
+              className="input min-h-32 resize-y"
+              placeholder={'Set the bar in a landmine sleeve.\nHalf-kneel facing the bar…'}
+              value={instructions}
+              onChange={(e) => setInstructions(e.target.value)}
+            />
+          </Field>
+        </div>
+
+        <div className="flex items-center justify-end gap-2 mt-6">
+          <button className="btn-ghost py-2 text-sm" onClick={onClose}>Cancel</button>
+          <button className="btn-primary py-2 text-sm" onClick={save} disabled={saving || !name.trim()}>
+            {saving ? 'Creating…' : 'Create exercise'}
+          </button>
+        </div>
+        {error && <p className="text-neon-pink text-sm mt-3">{error}</p>}
+      </div>
+    </div>
+  );
+}
+
 function MiniField({ label, children }) {
   return (
     <label className="block">
@@ -105,11 +214,18 @@ function MiniField({ label, children }) {
 export default function WorkoutBuilder() {
   const navigate = useNavigate();
   const { id: editId } = useParams(); // present when editing an existing workout
+  // Set when the builder is opened from a client's Training Program page.
+  const [searchParams] = useSearchParams();
+  const presetClient = searchParams.get('client') || '';
+  const [phaseId, setPhaseId] = useState(searchParams.get('phase') || null);
   const [loading, setLoading] = useState(!!editId);
   const [title, setTitle] = useState('');
-  const [assignTo, setAssignTo] = useState('');
+  const [assignTo, setAssignTo] = useState(presetClient);
   const [clients, setClients] = useState([]);
   const [catalog, setCatalog] = useState([]);
+  const [equipment, setEquipment] = useState([]);
+  const [creatingExercise, setCreatingExercise] = useState(false);
+  const [mediaNotice, setMediaNotice] = useState('');
   const [query, setQuery] = useState('');
   const [items, setItems] = useState([]);
   const [aiPrompt, setAiPrompt] = useState('');
@@ -125,6 +241,7 @@ export default function WorkoutBuilder() {
 
   useEffect(() => {
     api.get('/users/clients').then(setClients).catch(() => {});
+    api.get('/equipment').then(setEquipment).catch(() => {});
     if (!editId) {
       api.get('/exercises').then(setCatalog).catch(() => {});
       return;
@@ -136,6 +253,7 @@ export default function WorkoutBuilder() {
         setCatalog(cat);
         setTitle(w.title || '');
         setAssignTo(w.assigned_to_client_id || '');
+        setPhaseId(w.phase_id || null);
         setItems(w.exercises.map((ex) => itemFromSaved(ex, cat)));
       })
       .catch((err) => setError(err.message))
@@ -290,6 +408,7 @@ export default function WorkoutBuilder() {
       const payload = {
         title,
         assigned_to_client_id: assignTo || null,
+        phase_id: phaseId || null,
         exercises: items.map((it, i) => {
           const repsGoal = toInt(it.reps, 10, 1);
           const timeGoal = toInt(it.timeSeconds, 30, 1);
@@ -315,7 +434,9 @@ export default function WorkoutBuilder() {
       const w = editId
         ? await api.put(`/workouts/${editId}`, payload)
         : await api.post('/workouts', payload);
-      navigate(`/workouts/${w.id}`);
+      // Came from a Training Program page — go back to it.
+      if (presetClient) navigate(`/clients/${presetClient}/program`);
+      else navigate(`/workouts/${w.id}`);
     } catch (err) {
       setError(err.message);
     } finally {
@@ -407,14 +528,7 @@ export default function WorkoutBuilder() {
                           title={it.expanded ? 'Collapse sets' : 'Click to edit each set'}
                           onClick={() => updateItem(it.uid, { expanded: !it.expanded })}
                         >
-                          {it.thumb && (
-                            <img
-                              src={it.thumb}
-                              alt={it.name}
-                              className="w-14 h-14 rounded-xl object-cover bg-graphite shrink-0"
-                              draggable={false}
-                            />
-                          )}
+                          <Thumb src={it.thumb} name={it.name} className="w-14 h-14 rounded-xl shrink-0" />
                           <div className="flex-1 min-w-0">
                             <div className="text-white font-semibold capitalize truncate group-hover:text-neon-amber transition-colors">
                               {it.name}
@@ -550,7 +664,16 @@ export default function WorkoutBuilder() {
 
         {/* ---------- Right: exercise chooser ---------- */}
         <aside className="card p-5 lg:sticky lg:top-6">
-          <h2 className="text-white font-semibold mb-3">Exercise library</h2>
+          <div className="flex items-center justify-between gap-2 mb-3">
+            <h2 className="text-white font-semibold">Exercise library</h2>
+            <button
+              className="btn-ghost py-1.5 px-4 text-xs whitespace-nowrap"
+              onClick={() => setCreatingExercise(true)}
+            >
+              + Create exercise
+            </button>
+          </div>
+          {mediaNotice && <p className="text-neon-amber/80 text-xs mb-3">{mediaNotice}</p>}
           <input
             className="input py-2.5 mb-3"
             placeholder="Search name, muscle, equipment…"
@@ -572,15 +695,7 @@ export default function WorkoutBuilder() {
                 onDragStart={(e) => startCatalogDrag(e, ex)}
                 onDragEnd={clearDrag}
               >
-                {thumbOf(ex) && (
-                  <img
-                    src={thumbOf(ex)}
-                    alt={ex.name}
-                    className="w-12 h-12 rounded-lg object-cover bg-void shrink-0"
-                    draggable={false}
-                    loading="lazy"
-                  />
-                )}
+                <Thumb src={stillOf(ex)} name={ex.name} className="w-12 h-12 rounded-lg shrink-0" />
                 <div className="flex-1 min-w-0">
                   <div className="text-white text-sm font-medium capitalize truncate">{ex.name}</div>
                   <div className="text-white/30 text-xs capitalize truncate">
@@ -599,6 +714,25 @@ export default function WorkoutBuilder() {
           </div>
         </aside>
       </div>
+
+      {creatingExercise && (
+        <NewExerciseModal
+          equipment={equipment}
+          onClose={() => setCreatingExercise(false)}
+          onCreated={(r) => {
+            setCatalog((prev) => [...prev, r.exercise].sort((a, b) => a.name.localeCompare(b.name)));
+            setCreatingExercise(false);
+            setQuery(r.exercise.name);
+            setMediaNotice(
+              r.mediaGenerationQueued
+                ? 'Artwork is generating for the queued exercises.'
+                : !r.mediaGenerationConfigured
+                  ? 'Saved. Artwork generation is not configured yet.'
+                  : `Saved. Artwork is generated once ${r.batchSize} exercises are waiting (${r.pendingMedia}/${r.batchSize}).`
+            );
+          }}
+        />
+      )}
     </Shell>
   );
 }
